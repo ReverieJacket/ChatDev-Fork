@@ -1,0 +1,319 @@
+# Retrieval workflow: maps a reference Django/DRF repository, explores it scenario by scenario and writes one
+# implementation guide per feature. Edge functions: functions/edge_processor/retrieval_steps.py.
+# Tools: functions/function_calling/retrieval_tools.py. Output: WareHouse/<session>/retrieval/guide/.
+# Model provider, set in .env: BASE_URL, API_KEY, MODEL_NAME.
+version: 0.4.0
+vars:
+  # Reference repository: git URL, commit, and the folder of the Django backend inside the repository
+  REF_REPO_URL: ""
+  REF_COMMIT: ""
+  REF_BACKEND_ROOT: ""
+graph:
+  id: retrieval_mapping
+  description: Maps a reference Django/DRF repository and writes one implementation guide per feature of the requirements.
+  log_level: INFO
+  is_majority_voting: false
+  initial_instruction: |
+    Paste the requirements in English: context text followed by ```gherkin blocks, with "Feature: RFxx - title"
+    and "  Scenario: RFxx.n - title" lines. The reference repository is set in the vars REF_REPO_URL, REF_COMMIT and REF_BACKEND_ROOT.
+  start:
+    - USER
+  end:
+    - Retrieval Done
+  memory: []
+  nodes:
+    - id: USER
+      type: passthrough
+      description: Receives the task (the requirements).
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Glossary
+      type: agent
+      description: One English identifier per domain concept of the requirements.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Glossary Builder. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_glossary
+
+    - id: Retrieval Concept Profiles
+      type: agent
+      description: Profile of each entity of one feature, from the requirements only (one instance per feature).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Profiler. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_profiles
+
+    - id: Profiles Collector
+      type: passthrough
+      description: Waits for every profile; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Concept Matching
+      type: agent
+      description: Reference models matching each entity profile by structure (one instance per feature).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Mapper. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_concepts
+
+    - id: Concepts Collector
+      type: passthrough
+      description: Waits for every concept mapping; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Explorer
+      type: agent
+      description: Explores the reference for one scenario and saves the evidence (one instance per scenario, in order).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Code Explorer. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: list_models
+                - name: list_repository_structure
+                - name: search_keyword_include_code
+                - name: view_file_content
+                - name: view_class_details
+                - name: view_function_details
+                - name: find_references
+                - name: find_dependencies
+                - name: list_routes
+                - name: orm_usage
+                - name: read_evidence
+                - name: save_evidence
+
+    - id: Explorer Collector
+      type: passthrough
+      description: Waits for every scenario; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Shared Units
+      type: agent
+      description: Writes guide/SHARED.md, the units used by two or more features.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Shared Units Writer. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+
+    - id: Retrieval Synthesis
+      type: agent
+      description: Writes guide/RFxx.md for one feature (one instance per feature).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Guide Writer. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+
+    - id: Synthesis Collector
+      type: passthrough
+      description: Waits for every guide; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Done
+      type: passthrough
+      description: Shows the summary of the retrieval.
+      context_window: 0
+      config: {}
+
+  edges:
+    # Clone, map, split requirements -> glossary prompt
+    - from: USER
+      to: Retrieval Glossary
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_prepare
+
+    # Check the saved glossary -> one profile prompt per feature
+    - from: Retrieval Glossary
+      to: Retrieval Concept Profiles
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_profiles_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    # Profiles are saved by the tool save_profiles inside the node
+    - from: Retrieval Concept Profiles
+      to: Profiles Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Check the saved profiles -> one matching prompt per feature (profiles + catalog)
+    - from: Profiles Collector
+      to: Retrieval Concept Matching
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_matching_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    # Concepts are saved by the tool save_concepts inside the node (profiles + candidates in work/concepts/RFxx.json)
+    - from: Retrieval Concept Matching
+      to: Concepts Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Check the saved concepts, glossary merge, feature contexts -> one explorer prompt per scenario (one at a time)
+    - from: Concepts Collector
+      to: Retrieval Explorer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_explorer_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    - from: Retrieval Explorer
+      to: Explorer Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Inventory and coverage -> SHARED prompt
+    - from: Explorer Collector
+      to: Retrieval Shared Units
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_inventory
+
+    # One synthesis prompt per feature
+    - from: Retrieval Shared Units
+      to: Retrieval Synthesis
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_synthesis_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    - from: Retrieval Synthesis
+      to: Synthesis Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Index, read-only guides, checksums
+    - from: Synthesis Collector
+      to: Retrieval Done
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_finalize

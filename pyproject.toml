@@ -41,6 +41,8 @@ dependencies = [
     "markdown>=3.10",
     "xhtml2pdf>=0.2.17",
     "mem0ai>=1.0.9",
+    "pythograph==0.2.2",
+    "scipy>=1.18.1",
 ]
 
 [build-system]
