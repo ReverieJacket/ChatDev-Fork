@@ -1,0 +1,210 @@
+# Retrieval workflow: choice of the reference repository.
+# Edge functions: functions/edge_processor/candidate_steps.py. Tools: functions/function_calling/candidate_tools.py.
+# Output: WareHouse/<session>/retrieval/candidate/selection.json and the chosen clone in retrieval/repo/.
+# Model provider, set in .env: BASE_URL, API_KEY, MODEL_NAME. GitHub token, set in .env: GITHUB_TOKEN.
+version: 0.4.0
+graph:
+  id: retrieval_candidate
+  description: Searches GitHub for Django/DRF/PostgreSQL repositories that solve similar problems, maps the first 3 and chooses the reference by weighted coverage of the requirements' concepts.
+  log_level: INFO
+  is_majority_voting: false
+  initial_instruction: |
+    Paste the requirements in English: context text followed by ```gherkin blocks, with "Feature: RFxx - title"
+    and "  Scenario: RFxx.n - title" lines.
+  start:
+    - USER
+  end:
+    - Candidate Done
+  memory: []
+  nodes:
+    - id: USER
+      type: passthrough
+      description: Receives the task (the requirements).
+      context_window: 0
+      config: {}
+
+    - id: Candidate Features
+      type: agent
+      description: A1. Summary and weight of every feature, from the requirements.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Feature Analyst. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_features
+
+    - id: Candidate Keywords
+      type: agent
+      description: A2. Workflow description and keywords, from the feature summaries.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Keyword Extractor. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_keywords
+
+    - id: Candidate Topics
+      type: agent
+      description: A3. GitHub topics, from the summaries and the keywords.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Topic Selector. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_topics
+
+    - id: Candidate Glossary
+      type: agent
+      description: C2. Domain concepts of the requirements, linked to the features.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Glossary Builder. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_candidate_glossary
+
+    - id: Candidate Mapping
+      type: agent
+      description: C3. Concepts covered by the data models of one candidate (one instance per candidate).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Mapper. Follow the instructions in the message.
+        params: {}
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_mapping
+
+    - id: Mapping Collector
+      type: passthrough
+      description: Waits for every mapping; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Candidate Done
+      type: passthrough
+      description: Shows the choice.
+      context_window: 0
+      config: {}
+
+  edges:
+    # Step 0: save the requirements -> A1 prompt with the requirements
+    - from: USER
+      to: Candidate Features
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_prepare
+
+    # Check the features -> A2 prompt with the summaries
+    - from: Candidate Features
+      to: Candidate Keywords
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_keywords_list
+
+    # Check the keywords -> A3 prompt with the summaries and the keywords
+    - from: Candidate Keywords
+      to: Candidate Topics
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_topics_list
+
+    # B1-B3 (GitHub) and C1 (clone and catalog of the first 3) -> C2 prompt with the requirements
+    - from: Candidate Topics
+      to: Candidate Glossary
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_search_and_map
+
+    # Check the glossary -> one mapping prompt per candidate (one at a time)
+    - from: Candidate Glossary
+      to: Candidate Mapping
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_mapping_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    # The mappings are saved by save_mapping inside the node
+    - from: Candidate Mapping
+      to: Mapping Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # C4 (weighted coverage) and D (choice, selection.json, clone to retrieval/repo/)
+    - from: Mapping Collector
+      to: Candidate Done
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_select
