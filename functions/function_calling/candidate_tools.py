@@ -6,7 +6,8 @@ retrieval/candidate/. No check of content: the tools refuse only what
 would break the next step (types, required fields, ids that do not exist), up to 3 times; after that they save marked
 as out of standard and log it in candidate/errors.log. Helper names start with "_" so ChatDev does not list them as tools.
 """
-import re
+import datetime
+import json
 from typing import Annotated, Any, Dict, List
 
 from utils.function_catalog import ParamMeta
@@ -26,11 +27,22 @@ def _refuse_or_save(P, key, tool, errs, save):
 
 
 def _run(tool, ctx, fn, **args):
+    """Runs a save tool and appends one line per call to candidate/tool_log.jsonl: time, tool, arguments and answer
+    (including the reasons of a refusal)."""
+    P = None
     try:
         P = core.CPaths(ctx)
-        return fn(P, **args)
+        out = fn(P, **args)
     except Exception as e:
-        return f"ERROR: {type(e).__name__}: {e}"
+        out = f"ERROR: {type(e).__name__}: {e}"
+    if P is not None:
+        try:
+            with open(P.c("tool_log.jsonl"), "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"t": datetime.datetime.now().isoformat(timespec="seconds"), "tool": tool,
+                                     "args": args, "result": out}, ensure_ascii=False, default=str) + "\n")
+        except Exception:
+            pass
+    return out
 
 
 def _merge_intent(P, fields):

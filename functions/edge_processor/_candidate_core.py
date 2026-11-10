@@ -20,6 +20,7 @@ import math
 import os
 import re
 import shutil
+import stat
 import time
 from pathlib import Path
 
@@ -78,6 +79,11 @@ def log_error(P, step, msg):
         fh.write(f"[{datetime.datetime.now().isoformat(timespec='seconds')}] {step}: {msg}\n")
 
 
+def progress(msg):
+    """One line in the terminal of the ChatDev server: edge functions do not show in the web interface."""
+    print(f"[candidate] {msg}", flush=True)
+
+
 def slug(repo):
     return repo.replace("/", "__")
 
@@ -99,7 +105,7 @@ in the text, produce:
 Every feature must have a summary and a weight.
 
 Save the result by calling the tool save_features(features), where features is a list of
-objects {id, summary, weight, why}."""
+objects {id, summary, weight, why}. Then reply only "features saved"."""
 
 A2_PROMPT = """You receive the summaries of the features of a software.
 
@@ -110,7 +116,7 @@ A2_PROMPT = """You receive the summaries of the features of a software.
    and works on along that workflow, not the people involved.
 
 Save the result by calling the tool save_keywords(description, keywords), where description is
-a string and keywords is a list of strings."""
+a string and keywords is a list of strings. Then reply only "keywords saved"."""
 
 A3_PROMPT = """You receive the summaries of the features of a software and the keywords chosen to search for
 it. They will be used to search GitHub for an open-source project of the same type of software.
@@ -126,7 +132,7 @@ technology, deployment or licensing. Prefer topics commonly used on GitHub over 
 specific ones.
 
 Save the result by calling the tool save_topics(category_topics), where category_topics is a
-list of strings."""
+list of strings. Then reply only "topics saved"."""
 
 # --------------------------------------------------------------------------------------------------------------------
 C2_PROMPT = """You define the domain concepts of the functional requirements below. For each concept
@@ -349,6 +355,7 @@ def b1_queries(intent, log):
                 skipped.append({"topic": t, "keyword": kw, "reason": "too long"}); continue
             queries.append({"topic": t, "keyword": kw, "q": q})
     log["b1"] = {"queries": len(queries), "skipped_pairs": skipped}
+    progress(f"B1: {len(queries)} queries ({len(skipped)} pairs skipped)")
     return queries
 
 
@@ -356,7 +363,8 @@ def b2_search_and_filter(gh, queries, log):
     """Runs the queries and keeps the repositories in the top quartile of at least Q_MIN queries. Q is counted on the raw
     list of each query, so filtering before the stack check does not change the result."""
     repos, results = {}, []
-    for qd in queries:
+    for n, qd in enumerate(queries, 1):
+        progress(f"B2: query {n} of {len(queries)}")
         r = gh.get("/search/repositories", {"q": qd["q"], "sort": "stars", "order": "desc", "per_page": 10}, kind="search")
         d = r.json() if r.status_code == 200 else {}
         items = d.get("items", [])
@@ -379,12 +387,14 @@ def b2_search_and_filter(gh, queries, log):
                  "q": {f: {"q_top_quartile": q_top.get(f, 0), "queries_total": q_total.get(f, 0),
                            "stars": e["item"]["stargazers_count"]} for f, e in repos.items()},
                  "passed_filter": sorted(passed)}
+    progress(f"B2: {len(repos)} repositories found, {len(passed)} passed Q >= {Q_MIN}")
     return passed
 
 
 def b3_verify_and_rank(gh, passed, log):
     rows, eliminated = [], {}
-    for full, e in passed.items():
+    for n, (full, e) in enumerate(passed.items(), 1):
+        progress(f"B3: checking the stack of {full} ({n} of {len(passed)})")
         i = e["item"]
         ok, res = verify_stack(gh, full, i["default_branch"])
         if not ok:
@@ -402,6 +412,7 @@ def b3_verify_and_rank(gh, passed, log):
     for n, r in enumerate(rows, 1):
         r["rank_b3"] = n
     log["b3"] = {"verified": len(passed), "approved": len(rows), "eliminated": eliminated, "api_calls": dict(gh.calls)}
+    progress(f"B3: {len(rows)} candidate(s): " + ", ".join(r["repo"] for r in rows))
     return rows
 
 
@@ -500,13 +511,17 @@ def head_commit(gh, full, branch):
 
 def c1_map_candidates(P, gh, candidates):
     mapped, failed = [], []
-    for c in candidates[:TOP_MAPPED]:
+    top = candidates[:TOP_MAPPED]
+    for n, c in enumerate(top, 1):
         repo = c["repo"]
+        progress(f"C1: cloning and mapping {repo} ({n} of {len(top)})")
         try:
             root = backend_root(c["project_signal"])
             commit = head_commit(gh, repo, c["metadata"]["default_branch"])
             dest = P.c("clones", slug(repo))
             head = mapping.clone_reference(f"https://github.com/{repo}.git", commit, root, dest)
+            if root == ".":   # Django project at the repository root: the sparse checkout of "." brings only the root files
+                mapping._git(["sparse-checkout", "disable"], cwd=dest)
             backend = str(dest / root)
             mdir = P.c("maps", slug(repo), "x").parent
             t0 = time.time()
@@ -523,6 +538,7 @@ def c1_map_candidates(P, gh, candidates):
             failed.append({"repo": repo, "reason": f"{type(exc).__name__}: {exc}"})
             log_error(P, "C1", f"{repo} left out: {type(exc).__name__}: {exc}")
     dump_json(P.c("mapped.json"), {"mapped": mapped, "failed": failed})
+    progress(f"C1: {len(mapped)} mapped, {len(failed)} failed")
     return mapped, failed
 
 
@@ -565,12 +581,30 @@ def d_select(P, mapped, coverage):
     if P.repo.exists():
         raise RuntimeError(f"{P.repo} already exists; use a new session")
     shutil.move(str(P.c(best["clone_dir"])), str(P.repo))
+    remove_other_clones(P)
     sel = {"repo": best["repo"], "url": f"https://github.com/{best['repo']}", "commit": best["commit"],
            "backend_root": best["backend_root"], "stack_evidence": cands[best["repo"]]["stack_evidence"],
            "weighted_total": coverage[best["repo"]]["weighted_total"], "decided_by": rule}
     dump_json(P.c("selection.json"), sel)
     write(P.c("selection_record.md"), selection_record(P, mapped, coverage, sel))
     return sel
+
+
+def _force_remove(func, path, _exc):
+    """git marks its object files read-only; on Windows rmtree needs the write bit back."""
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+def remove_other_clones(P):
+    """Deletes the clones of the candidates that were not chosen (their catalogs in maps/ stay)."""
+    root = P.c("clones", "x").parent
+    for d in (root.iterdir() if root.is_dir() else []):
+        try:
+            shutil.rmtree(d, onerror=_force_remove)
+            progress(f"D: removed the clone of {d.name}")
+        except Exception as exc:
+            log_error(P, "D", f"could not remove the clone {d.name}: {type(exc).__name__}: {exc}")
 
 
 def selection_record(P, mapped, coverage, sel):

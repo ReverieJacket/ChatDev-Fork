@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import secrets
 import stat
 from pathlib import Path
 
@@ -77,6 +78,13 @@ def feature_of(scenario_id):
     return scenario_id.split(".")[0]
 
 
+def require_evidence(P):
+    """Check, before the inventory, that the explorer saved an evidence for every scenario."""
+    missing = [x["scenario"] for x in load_json(P.w("explorer_list.json"), []) if not P.w("evidence", f"{x['scenario']}.md").exists()]
+    if missing:
+        raise RuntimeError(f"Retrieval Explorer did not save the evidence of {', '.join(missing)} (tool save_evidence); see work/tool_log.jsonl")
+
+
 def require_saved(P, folder, node, tool):
     """Check, before the next step, that the previous map saved a file for every feature."""
     feats = [f["id"] for f in load_json(P.w("features.json"))["features"]]
@@ -84,6 +92,18 @@ def require_saved(P, folder, node, tool):
     if missing:
         raise RuntimeError(f"{node} did not save {folder} for {', '.join(missing)} (tool {tool}); see work/tool_log.jsonl")
     return feats
+
+
+def instance_codes(P, kind):
+    """One random code per feature for the instances of one map (kind "profiles" or "concepts"), saved in
+    work/instance_codes.json. Each prompt carries only its own code, and the save tool takes the code to know which
+    feature it is saving: a code the model gets wrong matches no other instance and is refused."""
+    feats = [f["id"] for f in load_json(P.w("features.json"))["features"]]
+    codes = {fid: f"{fid}-{secrets.token_hex(3)}" for fid in feats}
+    allc = load_json(P.w("instance_codes.json"), {})
+    allc[kind] = {code: fid for fid, code in codes.items()}
+    dump_json(P.w("instance_codes.json"), allc)
+    return codes
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -101,20 +121,23 @@ def prepare_requirements(P, task_text):
 # --------------------------------------------------------------------------------------------------------------------
 # Glossary merge and feature context
 # --------------------------------------------------------------------------------------------------------------------
+GLOSSARY_REF = " — in the reference: "
+
+
 def merge_glossary(P):
+    """Adds to each glossary line the model chosen for the entity (work/concept_map.json, one model per entity)."""
     gl = read(P.w("glossary.md")).rstrip()
-    data = load_json(P.w("features.json")); ref = {}
-    for f in data["features"]:
-        mp = load_json(P.w("concepts", f"{f['id']}.json"), {"entities": []})
-        for e in mp.get("entities", []):
-            best = [c for c in e.get("candidates", []) if c.get("confidence") in ("high", "medium")]
-            for c in best[:2]:
-                ref.setdefault(e["entity"], set()).add(f"{c['model_id'].split('#')[-1]} ({c['confidence']})")
+    cmap = load_json(P.w("concept_map.json"), {"entities": {}})["entities"]; ref = {}
+    for ent, m in cmap.items():
+        ch = m.get("chosen")
+        if ch and ch != "no match":
+            conf = next((c["confidence"] for c in m.get("candidates", []) if c["model_id"] == ch), "")
+            ref[ent] = f"{ch.split('#')[-1]} ({conf})" if conf else ch.split("#")[-1]
     lines = []
     for ln in gl.splitlines():
         m = re.search(r"`([A-Za-z0-9_]+)`", ln)
         if m and m.group(1) in ref:
-            ln += f" — in the reference: {', '.join(sorted(ref[m.group(1)]))}"
+            ln += GLOSSARY_REF + ref[m.group(1)]
         lines.append(ln)
     write(P.w("glossary.md"), "\n".join(lines) + "\n")
     return len(ref)
@@ -196,7 +219,15 @@ def feature_context(map_dir, root, mp, out_md, topk=25, L=8000):
         use_tot[c] += 1
         if f["channel"] in seed_tables or f["channel"] in seed_names:
             use_seed[c] += 1
-    entry = sorted([c for c in use_seed], key=lambda c: -(use_seed[c] / use_tot[c]) * math.log(1 + use_seed[c]))[:10]
+    ranked_entry = sorted([c for c in use_seed], key=lambda c: -(use_seed[c] / use_tot[c]) * math.log(1 + use_seed[c]))
+
+    def layer(c):  # the first two folders of the file: separates parallel view layers of the same models
+        return "/".join(c.split("#")[0].split("/")[:2])
+    entry = []
+    for lay in dict.fromkeys(layer(c) for c in ranked_entry):
+        entry += [c for c in ranked_entry if layer(c) == lay][:2]
+    entry = sorted(set(entry), key=ranked_entry.index)
+    entry += [c for c in ranked_entry if c not in entry][:max(0, 10 - len(entry))]
     parts = ["# Feature context", "", "## (a) Concept mapping from the requirement to the reference (by structure; to be confirmed by exploration)"]
     for e in mp["entities"]:
         cands = "; ".join(f"{c.get('model_id','?').split('#')[-1]} [{c.get('confidence')}] — {c.get('evidence','')[:160]}" + (f" | differs: {c.get('mismatch','')[:120]}" if c.get('mismatch') else "") for c in e["candidates"][:2]) or "no match"
@@ -251,6 +282,9 @@ def _check_contains(P, f, cov):
     terms = _gloss_terms(P)
     mp = load_json(P.w("concepts", f"{f['id']}.json"), {"entities": []}); best = {}
     for e in mp.get("entities", []):
+        if "#" in str(e.get("chosen", "")):
+            best[e["entity"]] = e["chosen"]
+            continue
         cs = [c for c in e.get("candidates", []) if "#" in str(c.get("model_id", ""))]
         if cs:
             best[e["entity"]] = max(cs, key=lambda c: CONF_RANK.get(c.get("confidence"), 0))["model_id"]
@@ -263,6 +297,11 @@ def _check_contains(P, f, cov):
             cov["scenarios"][s["id"]] = "partial"
             cov.setdefault("downgraded", {})[s["id"]] = "; ".join(
                 f"{x} contains {flagged[x]} in the requirements, and both were mapped to {best[x].split('#')[-1]}" for x in hit)
+
+
+def _class_of(cid):
+    path, _, name = cid.partition("#")
+    return f"{path}#{name.split('.')[0]}" if name else cid
 
 
 def inventory(P):
@@ -306,6 +345,12 @@ def inventory(P):
         for c in d["components"]:
             count.setdefault(c, set()).add(fid)
     inv["shared"] = sorted(c for c, fs in count.items() if len(fs) >= 2)
+    # Classes used by two or more features, also when one feature cites the class and another one of its methods
+    # (path#Class vs path#Class.method): a component of such a class may be covered by a SHARED unit in a feature guide.
+    by_class = {}
+    for c, fs in count.items():
+        by_class.setdefault(_class_of(c), set()).update(fs)
+    inv["shared_classes"] = sorted(k for k, fs in by_class.items() if len(fs) >= 2)
     inv["roles"] = roles
     dump_json(P.w("inventory.json"), inv); dump_json(P.w("coverage.json"), cov)
     return {k: len(v["components"]) for k, v in inv["features"].items()}, len(inv["shared"]), cov
@@ -316,9 +361,10 @@ def inventory(P):
 # --------------------------------------------------------------------------------------------------------------------
 def finalize(P):
     data = load_json(P.w("features.json")); cov = load_json(P.w("coverage.json"), {"scenarios": {}, "no_coverage": []})
-    gl = read(P.w("glossary.md"))
-    lines = ["# Guide index", "", "## Glossary", gl.strip(), "", "## Guides", "- SHARED — Shared units — read first"]
+    gl = "\n".join(ln.split(GLOSSARY_REF)[0] for ln in read(P.w("glossary.md")).splitlines())
+    lines = ["# Guide index", "", "## Glossary", gl.strip(), "", "## Guides", "- SHARED — Shared units and domain model — read first"]
     missing, out_std = [], []
+    status = load_json(P.w("guide_status.json"), {})   # written by save_guide; the guide file carries no marker
     for f in data["features"]:
         fid = f["id"]; p = P.g(f"{fid}.md")
         if fid in cov["no_coverage"]:
@@ -328,7 +374,7 @@ def finalize(P):
         flag = ""
         if not p.exists():
             flag = " [NO GUIDE]"; missing.append(fid)
-        elif read(p).startswith("<!-- OUT OF STANDARD"):
+        elif read(p).startswith("<!-- OUT OF STANDARD") or status.get(fid, {}).get("out_of_standard"):
             flag = " [out of standard]"; out_std.append(fid)
         lines.append(f"- {fid} — {f['title']} — coverage: {c}{flag}")
     write(P.g("index.md"), "\n".join(lines) + "\n")

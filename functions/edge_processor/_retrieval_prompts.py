@@ -15,8 +15,9 @@ GLOSSARY = """You define, once for the whole execution, the English code identif
 Rules:
 - One entry per domain concept (entities, roles, statuses, relations, important value sets). Use the requirement's own words to choose names; create a name only where the requirements give none.
 - Identifier: CamelCase for entities, and the exact values the requirements give for value sets.
+- Kind of each concept, one of: entity (something the system stores as its own record), role, state (a status or state value), value (a member of a value set), relation, query (a view or calculation the requirements ask for).
 - Format of each entry, one per line:
-  - <requirement term> → `<Identifier>`: <one-line definition from the requirements>
+  - <requirement term> → `<Identifier>` [<kind>]: <definition from the requirements>
 - No other content.
 
 Save the glossary with the tool save_glossary {"content": "<the glossary>"} — it checks the format and may refuse with the reasons; fix and call again. Then reply only "glossary saved".
@@ -32,8 +33,8 @@ CONCEPT_PROFILES = """You describe the domain entities that feature <<FEATURE_ID
 List every domain entity this feature needs, using the glossary identifiers as entity names. For each, write its expected profile: attributes, relations (to which entities, one or many) and the operations the scenarios perform on it. Profile each entity on its own, even when the requirements or the glossary describe several entities with one umbrella term: its own attributes, what it contains or belongs to, and the operations on it.
 In "contains", list the entities that, according to the requirements, this entity contains (its parts or children); leave it empty if the requirements say it contains none.
 
-Save the profiles with the tool save_profiles, with these arguments:
-{"feature": "<<FEATURE_ID>>", "entities": [{"entity": "<glossary identifier>", "profile": "...", "contains": ["<glossary identifier>", ...]}]}
+Save the profiles with the tool save_profiles, with these arguments ("feature" is the code of this request, <<INSTANCE_CODE>>; copy it exactly):
+{"feature": "<<INSTANCE_CODE>>", "entities": [{"entity": "<glossary identifier>", "profile": "...", "contains": ["<glossary identifier>", ...]}]}
 The tool checks them and may refuse with the reasons; fix and call again. Then reply only "profiles saved for <<FEATURE_ID>>".
 
 # Glossary
@@ -46,18 +47,18 @@ The tool checks them and may refuse with the reasons; fix and call again. Then r
 <<FEATURE_GHERKIN>>
 """
 
-CONCEPT_MATCHING = """You map the domain entities of feature <<FEATURE_ID>> to the data models of a reference repository (Django). You do NOT match by name: the reference may use different words for the same concept, and may split or merge concepts differently from the requirements. You match by structure.
+CONCEPT_MATCHING = """You map the domain entities of the requirements to the data models of a reference repository (Django). You do NOT match by name: the reference may use different words for the same concept, and may split or merge concepts differently from the requirements. You match by structure.
 
-The entity profiles below come from the requirements. For each entity, find the model(s) in the catalog whose fields and relations best fit the profile, including link models (a model with two foreign keys connecting two others). Give the evidence (which fields/relations match and which do not). Confidence: high / medium / low. If nothing fits, use model_id "no match" with confidence "no match" and say why. When one model is the best fit for several entities, check for each of them whether a different model fits its own profile (its relations and the operations on it) and list that model as a candidate too, with its evidence.
+The entity profiles below come from the requirements: for each entity, its profile in each feature that uses it, and the entities it contains. For each entity, find the model(s) in the catalog whose fields and relations best fit the profiles, including link models (a model with two foreign keys connecting two others). Give the evidence (which fields/relations match) and the mismatch (which do not). Confidence: high / medium / low. If nothing fits, use model_id "no match" with confidence "no match" and say why in the mismatch. When one model is the best fit for several entities, check for each of them whether a different model fits its own profile (its relations and the operations on it) and list that model as a candidate too, with its evidence. An entity and an entity it contains are different concepts.
 
-Save the result with the tool save_concepts, with these arguments, with one item per entity profile below:
-{"feature": "<<FEATURE_ID>>", "entities": [{"entity": "<entity name, as in the profiles>", "candidates": [{"model_id": "path#Class", "evidence": "...", "mismatch": "...", "confidence": "high|medium|low|no match"}]}]}
-The tool checks them and may refuse with the reasons; fix and call again. Then reply only "concepts saved for <<FEATURE_ID>>".
+Save the result with the tool save_concepts, with one item per entity below:
+{"entities": [{"entity": "<entity name, as below>", "candidates": [{"model_id": "path#Class", "confidence": "high|medium|low|no match", "evidence": "...", "mismatch": "..."}]}]}
+The tool checks them and may refuse with the reasons; fix and call again. Then reply only "concepts saved".
 
 # Entity profiles (from the requirements)
 <<ENTITY_PROFILES>>
 
-# Model catalog of the reference (one line per model: Name [file] (bases) [abstract] [proxy]: field:type->target, ...; [abstract] and [proxy] appear only when they apply)
+# Model catalog of the reference (one line per model: Name [file] (bases) [abstract] [proxy] [unused]: field:type->target, ...; the flags appear only when they apply; [unused] = no view, serializer or query outside the model file uses it)
 <<MODEL_CATALOG>>
 """
 
@@ -65,41 +66,49 @@ EXPLORER = """# SYSTEM
 You explore a reference repository (Django/DRF backend) to collect evidence for ONE scenario of a feature. You do not write or run code.
 
 ## Tools (call them as function tools; every exploration tool needs the argument "scenario": "<<SCENARIO_ID>>")
-Exploration tools (at most <<EXPLORATION_CAP>> calls for this scenario; the tools enforce the limit):
+Exploration tools (at most <<EXPLORATION_CAP>> calls for this scenario; the tools enforce the limit; each output starts with its call number, "[call N]"):
 - list_models {"scenario": "...", "text": optional filter} — model catalog; the filter matches any part of a line (model name, field name, field type or relation target).
 - list_repository_structure {"scenario": "...", "path": optional prefix}
 - search_keyword_include_code {"scenario": "...", "keyword_or_code": "...", "query_intent": "..."} — literal, case-insensitive search.
 - view_file_content {"scenario": "...", "file_path": "relative/path"}
 - view_class_details {"scenario": "...", "class_id": "path/file.py#Class"} — source with decorators + what it uses / who uses it.
 - view_function_details {"scenario": "...", "function_id": "path/file.py#func" or "path/file.py#Class.method"}
+- view_symbols {"scenario": "...", "ids": ["path/file.py#Class", "path/file.py#Class.method", "path/file.py", ...]} — reads up to 10 classes, functions or files in one call; each id counts as one call.
 - find_references / find_dependencies {"scenario": "...", "symbol_id": "..."} — callers / callees, framework links, references by name.
-- list_routes {"scenario": "...", "pattern": "text"} — HTTP routes whose path or handler contains the text.
+- list_routes {"scenario": "...", "pattern": "text"} — handlers whose route path or id contains the text, one line per handler; use a specific path segment or handler name.
 - orm_usage {"scenario": "...", "symbol_prefix": "path/file.py#Class", "table": "text"}
 Evidence tools (not counted):
 - read_evidence {"scenario": "<<SCENARIO_ID>>"} — summary of the evidence already saved for other scenarios of <<FEATURE_ID>>; add "other_scenario": "RFxx.n" to read one in full.
-- save_evidence {"scenario": "<<SCENARIO_ID>>", "content": "<the evidence, in the format below>"} — saves your evidence. It checks the format and may refuse with the reason; fix and call again.
+- save_evidence — saves your evidence, in the format below. It checks it and may refuse with the reasons; fix and call again.
 
 ## Rules
-- Use ONLY these tools to look at the repository. Start with read_evidence, then from the feature context below (computed from the repository graph). Prefer following the graph (view_* show who uses / what is used; find_references / find_dependencies) over keyword search. Do not repeat what earlier evidence already established.
-- Concepts by structure, not by word: before marking a step [not covered], check the concept mapping and structural traces (list_models with a field/relation, orm_usage on the mapped tables, the classes that use the mapped models).
-- Evidence rule: state only behavior a tool output showed you.
-- Read what you cite: every component id (path#Name) on a [covered] line, and every permission class or decorator named on it, must have been opened with view_class_details, view_function_details or view_file_content in this run; save_evidence refuses lines that cite components never opened. Do not infer a rule from a name.
-- A [not covered] line cites the calls that searched for the behavior ("call N"). Before concluding that the reference lacks a rule, look where rules usually live: decorators, permission classes, base classes, serializer validation and other view layers that serve the same operations.
+- Use ONLY these tools to look at the repository. <<START>> from the feature context below (computed from the repository graph). Prefer following the graph (view_* show who uses / what is used; find_references / find_dependencies) over keyword search. Do not repeat what earlier evidence already established.
+- When you already know several components or files to read (the ones a tool output just showed, or several of the feature context), read them together with one view_symbols call instead of one call each.
+- Concepts by structure, not by word: before marking a step not covered, check the concept mapping and structural traces (list_models with a field/relation, orm_usage on the mapped tables, the classes that use the mapped models).
+- Before concluding that the reference lacks a behavior, look for flows that reach the same effect under other names or in another part of the system, and look where rules usually live: decorators, permission classes, base classes, serializer validation and other view layers that serve the same operations.
+- Evidence rule: state only behavior a tool output showed you. Do not infer a rule from a name.
+- Read what you cite: every component on a covered or partial step, and every permission class or decorator named in its note, must have been opened with view_class_details, view_function_details or view_file_content in this run.
+- A "Given" step is covered only if the evidence shows the component that creates that state.
 - The reference may have more than one view layer for the same operations; record which layer applies the scenario's rules.
-- Errors: before stating what response an unhandled exception produces, check how the base view class handles exceptions; if no tool output showed it, say only that the exception is not handled locally.
-- Stop when every Gherkin step of the scenario is resolved ([covered] with the component and call that showed it, or [not covered] after the structural check), or when the tools report the limit.
+- Errors: before stating what response an unhandled exception produces, check how the base view class handles exceptions, and say whether the exception is Django's or DRF's; if no tool output showed it, say only that the exception is not handled locally.
+- Stop when every Gherkin step of the scenario is resolved, or when the tools report the limit.
 
-## Evidence format (English, markdown, these five headings)
-## 1. Traceability
-One bullet per Gherkin step of the scenario (<<SCENARIO_STEPS>> steps), in order: the step, the reference component id(s) (path#Name) and the call number that showed it, ending with exactly one marker: [covered], [not covered] or [not verified].
-## 2. Components
-For each confirmed component: id (path#Name) — one-line role — and its signature as seen (class header with bases, field declarations, method headers with decorators, bodies replaced by "...").
-## 3. Flow
-How the components communicate in this scenario (route → permission → view → serializer → model/save → tasks/signals).
-## 4. Differences and pitfalls
-Where the reference differs from the scenario, and pitfalls seen in the code (including how errors are handled, only if a tool output showed it).
-## 5. Not verified
-One line.
+## Evidence (save_evidence arguments)
+- "scenario": "<<SCENARIO_ID>>"
+- "traceability": one object per Gherkin step of the scenario (<<SCENARIO_STEPS>> steps, numbered from 1 in order): {"step": <number>, "status": ..., "components": ["path/file.py#Name", ...], "calls": [<call numbers>], "note": "<what the code shows for this step>"}. Status:
+  - "covered": the reference does what the step says; list the component(s) that do it.
+  - "partial": the mechanism exists but is built differently or does only part of the step; list the component(s) and say in the note what differs.
+  - "not covered": the reference does not do it; in "calls", list the calls that looked for it, including at least one that opened code where the behavior would be (searches alone do not show absence).
+  - "not verified": you could not check it.
+  You do not need to give the calls of covered and partial steps: the tool finds the calls that opened their components.
+- "components": markdown; for each confirmed component: id (path/file.py#Name) — one-line role — and its signature as seen (class header with bases, field declarations, method headers with decorators, bodies replaced by "...").
+- "flow": markdown; how the components communicate in this scenario (route → permission → view → serializer → model/save → tasks/signals).
+- "differences": markdown, one bullet per item, each starting with its kind:
+  - "[requirement only]": what the scenario needs that the reference does not do (or does differently);
+  - "[reference only]": a rule or restriction the reference applies that the scenario does not ask for (someone following the pattern would reproduce it);
+  - "[pitfall]": a trap seen in the code that matters to the scenario (including how errors are handled, only if a tool output showed it).
+  The tool refuses a bullet without one of these three kinds.
+- "not_verified": one line.
 
 When save_evidence answers "evidence saved", reply only "evidence saved for <<SCENARIO_ID>>".
 
@@ -114,19 +123,42 @@ When save_evidence answers "evidence saved", reply only "evidence saved for <<SC
 <<FEATURE_CONTEXT>>
 """
 
+NAMING_RULES = """## The guide never shows the reference
+The developer agent never sees the reference repository and must not depend on it.
+- Never write in the guide a name, file path, route or field name of the reference, nor the words the reference uses for its own concepts: not the ids of the inventory, not the names in the evidence or the model catalog. The tool refuses a guide with them. The reference names that must not appear are listed at the end of this message.
+- Name each unit by its role in Django/DRF combined with the glossary identifier. Keep the framework names: base classes, decorators, DRF method names, ORM features (APIView, ModelViewSet, BasePermission, serializers.ValidationError, annotate, Subquery, Case/When, select_for_update, transactions).
+- Fields and values come from the requirements and the glossary, not from the reference.
+- Routes are named after the glossary resources and use only the scopes the requirements define (no tenant or account segment the requirements do not have); mark each route "route name proposed".
+- Never ask to consult, choose or confirm anything in the reference. Never write "mirror", "copy", "same as" or "as in the reference": describe what the unit does.
+- Reference names appear only in the trace argument of save_guide."""
+
 SYNTH_RULES = """## Noise rules
-1. One family of views per role: when the reference has two view layers for the same operations, describe the layer whose components carry the rules of the [covered] steps (marked [carries a rule] in the inventory); only on a tie, the one used in more Traceability lines. A component marked [supports a covered step] is described in section 4 or 5, never only in section 7. Mention the other layer in section 7 only when it behaves differently.
-2. Fields and decorators only when they matter to the feature: fields cited in the Gherkin, in a validation or in the flow; decorators that carry behavior (permission, transaction, task). Leave out cache, documentation and webhook decorators.
+1. One family of views per role: when the reference has two view layers for the same operations, describe the layer whose components carry the rules of the covered steps (marked [carries a rule] in the inventory); only on a tie, the one used in more Traceability lines. A component marked [supports a covered step] is described in section 4 or 5, never only in section 7. Mention the other layer in section 7 only when it behaves differently.
+2. Fields and decorators only when they matter to the feature: fields cited in the Gherkin, in a validation or in the flow; decorators that carry behavior (permission, transaction, task). Leave out cache, documentation and webhook decorators, read replicas, external ids, feature flags and cache invalidation, unless a scenario asks for them.
 3. Each difference appears once: section 1 gives the label and half a sentence; the detail goes only in section 7; steps refer to it.
 4. No "not verified" lists in the guide.
-5. A component is out of scope only if it is on no call path of the feature's scenarios (route, permission, view, serializer, model, task, signal); then leave it out with the reason "not required by the requirement". Components on a call path stay.
+5. A component is out of scope only if it is on no call path of the feature's scenarios (route, permission, view, serializer, model, task, signal); then drop it in the trace with the reason "not required by the requirement". Components on a call path stay.
 6. Only pitfalls that someone following the pattern would reproduce.
 7. Libraries: Django and Django REST Framework with the features the flows use (ORM queries, transactions, serializers, permissions, views), plus every other library whose use the evidence shows.
-8. Error handling only if the evidence shows it. Do not state the response an exception produces unless the evidence shows how the base view handles it.
-9. The structural pattern always has a routes unit, linking the reference routes to what the feature needs.
-10. Section 7 covers both directions: what the feature requires that the reference does not do, and rules or restrictions the reference applies that the feature does not ask for (a developer copying the pattern would reproduce them).
-11. Absence claims: state that the reference lacks a rule, a behavior or a route only when the evidence supports it (a [not covered] Traceability line, a difference recorded in the evidence, or a list_routes search shown in the evidence). If evidence of different scenarios disagrees, the one that cites the component's code wins.
-## Never include function bodies, whole files, code examples or the reference's real file paths. Keep framework names (base classes, decorators, DRF method names). Domain names use the glossary identifiers; mark the reference name in parentheses after the identifier, in the form "<Identifier> (reference: <ReferenceName>)"."""
+8. Error handling only if the evidence shows it. Do not state the response an exception produces unless the evidence shows how the base view handles it; when you cite an exception, say whether it is Django's or DRF's.
+9. The structural pattern always has a routes unit, with the routes the feature needs (see the naming rules).
+10. Section 7 covers both directions: what the feature requires that the reference does not do, and rules or restrictions the reference applies that the feature does not ask for (a developer following a common pattern would reproduce them). The evidence marks each difference with its kind: a [reference only] item is never a rule the feature must apply; it appears only as a "do not reproduce" pitfall, or not at all. A rule of a pitfall is always a rule written in a scenario of the feature.
+11. Absence claims: state that a rule or behavior is missing only when the evidence supports it (a not covered Traceability line, a difference recorded in the evidence). If evidence of different scenarios disagrees, the one that cites the component's code wins.
+12. Each statement of behavior belongs to the component cited on the same evidence line.
+13. Field types and defaults: when evidence disagrees with the model catalog line, the catalog line wins.
+14. When the reference builds a scenario's result in the client (several calls), a step adds the endpoint that returns that result.
+## Never include function bodies, whole files or code examples."""
+
+STEP_RULES = """## Implementation steps (section 6)
+- Numbered steps that reach section 1; each step names the units it touches and describes the result to reach.
+- A step applies every difference of section 7 that affects it, and never keeps a behavior that section 7 says differs from the requirement. In section 1, a covered scenario with a difference in section 7 does not use "exactly".
+- A step is never conditional when the scenario decides. It is conditional only when the requirements say nothing, and then it already makes the default choice.
+- Do not create the model of a glossary entity: extend the one in the Domain model of SHARED, by name. Do not redefine the rules SHARED defines (derived states and values, validations, roles); refer to SHARED.
+- When a step depends on a rule of another feature (see the feature list), refer to it ("see RFxx step N") instead of redefining it.
+
+## Pitfalls (section 7)
+- Each pitfall in three parts: the rule of the requirement, citing the scenario; the tempting wrong implementation (what a common pattern would do); how to check it, as a one-line acceptance test. End it with the step that handles it: "(step N)".
+- Section 1 ends with one line: "Pitfalls that change the result: <titles of the critical pitfalls>"."""
 
 GUIDE_FORMAT = """## Guide format (English markdown, exactly these 7 headings, in this order)
 ## 1. Feature objective and coverage
@@ -136,71 +168,183 @@ GUIDE_FORMAT = """## Guide format (English markdown, exactly these 7 headings, i
 ## 5. Call flow
 ## 6. Implementation steps
 ## 7. Differences and pitfalls
-Section 4: components nested under the units of section 3, each with a one-line role and its signature without body as a Python code block (class header with bases; field declarations; method headers with decorators followed by "..."). Section 6: numbered steps citing units/components; this is the only place to say what to add for what the reference does not cover. If you leave an inventory component out, add at the end of section 7 one line: "Components outside the guide: <ReferenceName> (<concrete reason>); ...". A component that supports a [covered] step cannot be left out and is described in section 4 or 5."""
+Section 3: the units the feature needs and the role of each. Section 4: components nested under the units of section 3, each with a one-line role and its signature without body as a Python code block (class header with bases; field declarations; method headers with decorators followed by "..."). Section 5: one flow per scenario."""
 
-SHARED = """You write ONE guide, SHARED, describing the units that more than one feature uses, at the same depth as a feature guide, so that the feature guides can refer to it instead of repeating. Developer agents read SHARED first. Use only the material below, and state only what it supports.
+TRACE_RULES = """## Trace (save_guide argument "trace", kept outside the guide)
+One object per component of the inventory, with its id exactly as in the inventory:
+- {"reference": "<id>", "shared_unit": "<exact name of a SHARED unit>"} when a SHARED unit covers it (the SHARED units are listed in the heading of the SHARED guide below), or
+- {"reference": "<id>", "unit": "<exact title of a unit or component of section 4 of this guide>"}, or
+- {"reference": "<id>", "dropped": "<concrete reason>"}.
+Use the names exactly as written, without adding words. A component marked [supports a covered step] needs a unit described in section 4 or 5, or, when it is marked [shared], its SHARED unit. A component marked [shared] uses its SHARED unit, without repeating its signature."""
 
-Section 1 of SHARED: what these shared units are for, and which features use them (no coverage lines). Section 6: the order in which to build the shared units. Describe the behavior of base classes only if the evidence shows it.
+SHARED = """You write ONE guide, SHARED, that developer agents read first. It has two parts, in section 4:
+1. The "Domain model" unit, first: the model of every entity of the glossary, written from the requirements (not from the reference): fields with types, date names, relations (including the hierarchy and the constraints the requirements give), value sets, and the cross-cutting rules the requirements state (counting rules, account states, validations shared by several features, the access of each role), and that states that depend on the passing of time are computed when read. Every feature guide extends these models by name.
+2. The shared units: the components that more than one feature uses, at the same depth as a feature guide, so that the feature guides can refer to them instead of repeating.
+Use only the material below, and state only what it supports. Section 1: what these units are for and which features use them (no coverage lines). Section 6: the order in which to build the domain model and the shared units. Section 7: the cross-cutting pitfalls (exception handling, deletion and cascades, role checks, counting rules), in the three-part form. Describe the behavior of base classes only if the evidence shows it.
+
+<<NAMING_RULES>>
 
 <<GUIDE_FORMAT>>
 
 <<SYNTH_RULES>>
 
-Save with the tool save_guide {"item": "SHARED", "content": "<the guide>"} — it checks the format and may refuse with the reasons; fix and call again. Then reply only "guide saved for SHARED".
+<<TRACE_RULES>>
 
-# Glossary
+Save with the tool save_guide {"item": "SHARED", "content": "<the guide>", "trace": [...]} — it checks it and may refuse with the reasons; fix and call again. Then reply only "guide saved for SHARED".
+
+# Glossary (the part after "in the reference" is the model of the reference, for reading the evidence only)
 <<GLOSSARY>>
 
-# Shared components (in the inventories of two or more features)
+# Requirements
+<<REQUIREMENTS>>
+
+# Shared components (inventory of two or more features; reference ids, for the trace only)
 <<SHARED_COMPONENTS>>
 
 # Evidence excerpts about them
 <<EVIDENCE_EXCERPTS>>
+
+# Model catalog lines of the models involved (for types and defaults)
+<<CATALOG_LINES>>
+
+# Reference names that must not appear in the guide
+<<REFERENCE_NAMES>>
 """
 
-SYNTHESIS = """You write the implementation guide of feature <<FEATURE_ID>> for a developer agent that will implement this feature in a NEW Django + DRF backend (HTTP API, no UI) and cannot open the reference repository. The guide is a STRUCTURAL EXAMPLE taken from the reference. Use only the material below, and state only what it supports.
+SYNTHESIS = """You write the implementation guide of feature <<FEATURE_ID>> for a developer agent that will implement this feature in a NEW Django + DRF backend (HTTP API, no UI). The developer never sees the reference repository: the guide is a structural pattern learned from it, written in the terms of the requirements. Use only the material below, and state only what it supports.
 
 Rules for this synthesis:
-- Start from the reference: sections 3, 4 and 5 describe the reference's solution, with one flow per scenario the reference covers. Do not invent components the reference does not have in sections 3–5; what the feature needs beyond the reference goes as steps in section 6 and as differences in section 7.
-- Inventory: every component of the inventory appears in the guide (with its reference name, as "(reference: <ReferenceName>)") or is listed in the "Components outside the guide" line with a concrete reason. Components marked [shared] are cited by name with "see SHARED", without repeating the signature. Components marked [supports a covered step] cannot be left out.
-- <<COVERAGE_INSTRUCTIONS>><<ALTERNATIVES>>
+- Sections 3, 4 and 5 describe the pattern that solves the feature, learned from how the reference solves it, with one flow per scenario the reference covers. Do not invent units the evidence does not support; what the feature needs beyond the reference goes as steps in section 6 and as differences in section 7.
+- Inventory: every component of the inventory is in the trace, covered by a unit of the guide or dropped with a concrete reason.
+- <<COVERAGE_INSTRUCTIONS>>
+
+<<NAMING_RULES>>
 
 <<GUIDE_FORMAT>>
 
+<<STEP_RULES>>
+
 <<SYNTH_RULES>>
 
-Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the guide>"} — it checks the format and may refuse with the reasons; fix and call again. Then reply only "guide saved for <<FEATURE_ID>>".
+<<TRACE_RULES>>
 
-# Glossary
+Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the guide>", "trace": [...]} — it checks it and may refuse with the reasons; fix and call again. Then reply only "guide saved for <<FEATURE_ID>>".
+
+# Glossary (the part after "in the reference" is the model of the reference, for reading the evidence only)
 <<GLOSSARY>>
+
+# Features of the requirements (for references between guides)
+<<FEATURE_LIST>>
 
 # Feature <<FEATURE_ID>> - <<FEATURE_TITLE>>
 <<FEATURE_GHERKIN>>
 
-# Inventory of confirmed components
+# Inventory of confirmed components (reference ids, for the trace only)
 <<INVENTORY>>
 
-# SHARED guide (already written)
+# SHARED guide (already written; its units: <<SHARED_UNITS>>)
 <<SHARED_GUIDE>>
 
 # Evidence per scenario
 <<EVIDENCE>>
 
-# From the feature context: routes and declared dependencies (the route list covers only the highest-ranked components; a route missing from it may still exist)
+# Model catalog lines of the models involved (for types and defaults)
+<<CATALOG_LINES>>
+
+# From the feature context: routes of the reference and declared dependencies (to see which handlers serve the feature; never write these routes in the guide)
 <<ROUTES_AND_DEPENDENCIES>>
+
+# Reference names that must not appear in the guide
+<<REFERENCE_NAMES>>
 """
 
-# Sub-templates used to build <<COVERAGE_INSTRUCTIONS>> and <<ALTERNATIVES>> of SYNTHESIS
-COVERAGE_LABELS = """Coverage labels (computed from the evidence; copy them exactly, one line per scenario in section 1, adding only a half-sentence reason for partial / not covered):
+# Sub-templates used to build <<COVERAGE_INSTRUCTIONS>> of SYNTHESIS
+COVERAGE_LABELS = """Coverage labels (computed from the evidence; copy them exactly, one line per scenario in section 1, adding only a half-sentence reason for partial / not covered, without reference names):
 <<LABELS>>
 Format of each line: "- <scenario id> <scenario name>: <label> — <reason>".
 For a scenario marked [lowered by the inventory check] (the marker is for you; do not copy it into the guide): its central concept may have been mapped to a reference model that also stands for another concept of the feature. Write your own half-sentence reason, and do not describe that concept as present in the reference unless the evidence shows a model of its own."""
 
 COVERAGE_NONE = "This feature is confirmed as having NO REFERENCE COVERAGE. Write the short guide: section 1 states 'no reference coverage' and which concepts had no counterpart; sections 3 to 5 only point to the SHARED units the feature uses, with no invented pattern; section 6 gives the steps from the requirement; section 7 the warnings."
 
-ALTERNATIVES = """
-- Alternatives in the reference: the concept mapping kept the models below as lower-ranked candidates for entities that share one model, and no evidence explored them. In section 7, add one bullet per model: "Alternative in the reference: <ReferenceName> — <what its catalog line shows that matters to the feature: fields, relations, value sets> — <why the guide uses the other model>". State only what the catalog line shows; do not describe behavior.
-<<ALTERNATIVE_LINES>>"""
+COHERENCE = """You check that the implementation steps of the feature guides are coherent with each other and with the Domain model of SHARED, because ONE developer agent will build ONE system from all of them.
+
+Find conflicts of these kinds:
+- the same entity created again, or shaped differently (fields, types, date names, relations) from the Domain model or between guides;
+- the same rule decided differently in two guides (derived states and values, permissions and roles, validations, deletion, counting rules);
+- a step that contradicts the requirements or the Domain model;
+- a step that depends on a rule of another feature without referring to it.
+For each conflict give the features whose guides must change, the entity or rule, the conflict, and the resolution: the version to keep, following the requirements and the Domain model. Do not report differences of style or wording. Do not report a conflict that needs a change to SHARED: SHARED wins.
+
+Save with the tool save_conflicts {"conflicts": [{"features": ["RFxx", ...], "entity": "...", "conflict": "...", "resolution": "..."}]} (an empty list if there is none). Then reply only "conflicts saved".
+
+# Requirements
+<<REQUIREMENTS>>
+
+# SHARED, section 4 (Domain model and shared units)
+<<SHARED_SECTION_4>>
+
+# Implementation steps of each guide
+<<STEPS>>
+"""
+
+SHARED_CHECK = """You check the SHARED guide against the requirements before the feature guides are written from it: every feature guide extends its Domain model and refers to its units, so an error here reaches all of them.
+
+Find in SHARED the statements that contradict the scenarios of the requirements or leave out part of what they state. Compare with the text of the scenarios, not with the glossary (the glossary is a summary). Do not report differences of style or wording, nor what the requirements do not decide.
+
+If you find nothing, do not call any tool and reply only "SHARED unchanged".
+Otherwise revise SHARED: change only the statements you found, keep every other part, every unit name and every heading as it is, and save the whole guide with the tool save_guide {"item": "SHARED", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "SHARED revised".
+
+<<NAMING_RULES>>
+
+<<GUIDE_FORMAT>>
+
+# Requirements
+<<REQUIREMENTS>>
+
+# Glossary
+<<GLOSSARY>>
+
+# SHARED guide as saved
+<<SHARED_GUIDE>>
+
+# Reference names that must not appear in the guide
+<<REFERENCE_NAMES>>
+"""
+
+NO_SHARED = "There is no SHARED guide to check. Do not call any tool. Reply only \"SHARED unchanged\"."
+
+REVISION = """You revise the implementation guide of feature <<FEATURE_ID>> to resolve the conflicts below, found between the guides of the system. Apply each resolution; change only what the conflicts require (the steps, and sections 3 to 5 or 7 where the change reaches them) and keep the rest of the guide as it is, including the coverage lines of section 1.
+
+<<NAMING_RULES>>
+
+<<GUIDE_FORMAT>>
+
+<<STEP_RULES>>
+
+Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "guide revised for <<FEATURE_ID>>".
+
+# Conflicts to resolve in this guide
+<<CONFLICTS>>
+
+# The guide of <<FEATURE_ID>> as saved
+<<GUIDE>>
+
+# Feature <<FEATURE_ID>> - <<FEATURE_TITLE>>
+<<FEATURE_GHERKIN>>
+
+# Features of the requirements (for references between guides)
+<<FEATURE_LIST>>
+
+# SHARED guide
+<<SHARED_GUIDE>>
+
+# Reference names that must not appear in the guide
+<<REFERENCE_NAMES>>
+"""
+
+NO_RETRY = "Every scenario already has its evidence. Do not call any tool. Reply only \"no retry\"."
+
+NO_REVISION = "There are no conflicts to resolve between the guides. Do not call any tool. Reply only \"no revision\"."
 
 
 def fill(template, **values):
@@ -273,24 +417,30 @@ def build_glossary(work):
                 REQUIREMENTS_GHERKIN="\n\n".join(f["gherkin"] for f in data["features"]))
 
 
-def build_concept_profiles(work):
-    """One prompt per feature, in the order of the requirements (no catalog: profiles come from the requirements only)."""
+def build_concept_profiles(work, codes):
+    """One prompt per feature, in the order of the requirements (no catalog: profiles come from the requirements only).
+    `codes`: the instance code of each feature."""
     data = _load(os.path.join(work, "features.json"))
     gl = open(os.path.join(work, "glossary.md"), encoding="utf-8").read()
-    return [(f["id"], fill(CONCEPT_PROFILES, FEATURE_ID=f["id"], GLOSSARY=gl, REQUIREMENTS_INTRO=data["intro"],
+    return [(f["id"], fill(CONCEPT_PROFILES, FEATURE_ID=f["id"], INSTANCE_CODE=codes[f["id"]], GLOSSARY=gl, REQUIREMENTS_INTRO=data["intro"],
                            FEATURE_GHERKIN=f["gherkin"])) for f in data["features"]]
 
 
 def build_concept_matching(work, map_dir):
-    """One prompt per feature, with the profiles saved in work/profiles/RFxx.json and the whole catalog."""
+    """One prompt for the whole requirements: per entity, its profile in each feature and what it contains, plus the
+    whole catalog."""
     data = _load(os.path.join(work, "features.json"))
     catalog = open(os.path.join(map_dir, "models_catalog.txt"), encoding="utf-8").read()
-    out = []
+    ents = {}
     for f in data["features"]:
         prof = _load(os.path.join(work, "profiles", f"{f['id']}.json"), {"entities": []})
-        ents = json.dumps({"entities": prof.get("entities", [])}, indent=1, ensure_ascii=False)
-        out.append((f["id"], fill(CONCEPT_MATCHING, FEATURE_ID=f["id"], ENTITY_PROFILES=ents, MODEL_CATALOG=catalog)))
-    return out
+        for e in prof.get("entities", []):
+            m = ents.setdefault(e["entity"], {"contains": [], "profiles": []})
+            m["profiles"].append(f"- {f['id']}: {e.get('profile', '')}")
+            m["contains"] += [y for y in (e.get("contains") or []) if y not in m["contains"]]
+    blocks = [f"### {n}" + (f" (contains: {', '.join(m['contains'])})" if m["contains"] else "") + "\n" + "\n".join(m["profiles"])
+              for n, m in ents.items()]
+    return fill(CONCEPT_MATCHING, ENTITY_PROFILES="\n\n".join(blocks), MODEL_CATALOG=catalog)
 
 
 def build_explorers(work, cap=20):
@@ -298,14 +448,85 @@ def build_explorers(work, cap=20):
     data = _load(os.path.join(work, "features.json")); out = []
     for f in data["features"]:
         ctx = open(os.path.join(work, "context", f"{f['id']}.md"), encoding="utf-8").read()
-        for s in f["scenarios"]:
-            out.append((s["id"], fill(EXPLORER, SCENARIO_ID=s["id"], FEATURE_ID=f["id"], EXPLORATION_CAP=str(cap),
+        for i, s in enumerate(f["scenarios"]):
+            start = ("Start with read_evidence, then" if i else
+                     f"This is the first scenario of {f['id']}: no evidence is saved yet, so do not call read_evidence; start")
+            out.append((s["id"], fill(EXPLORER, START=start, SCENARIO_ID=s["id"], FEATURE_ID=f["id"], EXPLORATION_CAP=str(cap),
                                       SCENARIO_STEPS=str(s["steps"]), FEATURE_TITLE=f["title"], FEATURE_GHERKIN=f["gherkin"],
                                       SCENARIO_TEXT=s["text"], FEATURE_CONTEXT=ctx)))
     return out
 
 
-def build_shared(work):
+# Names of Django, DRF and Python that a guide may use even when the reference defines classes with the same name
+FRAMEWORK_NAMES = {
+    "Meta", "Model", "Manager", "QuerySet", "ModelSerializer", "Serializer", "ListSerializer", "HyperlinkedModelSerializer",
+    "APIView", "GenericAPIView", "ViewSet", "ModelViewSet", "GenericViewSet", "ReadOnlyModelViewSet", "ListAPIView",
+    "CreateAPIView", "RetrieveAPIView", "UpdateAPIView", "DestroyAPIView", "ListCreateAPIView", "RetrieveUpdateDestroyAPIView",
+    "BasePermission", "IsAuthenticated", "AllowAny", "IsAdminUser", "IsAuthenticatedOrReadOnly", "Response", "Request",
+    "ValidationError", "PermissionDenied", "NotFound", "Http404", "ObjectDoesNotExist", "DoesNotExist", "IntegrityError",
+    "APIException", "AuthenticationFailed", "NotAuthenticated", "TextChoices", "IntegerChoices", "Choices", "Enum", "IntEnum",
+    "AbstractBaseUser", "AbstractUser", "PermissionsMixin", "BaseUserManager", "UserManager", "AppConfig", "User", "Group",
+    "Permission", "ContentType", "Q", "F", "Count", "Sum", "Avg", "Max", "Min", "Case", "When", "Value", "Subquery",
+    "OuterRef", "Exists", "Prefetch", "Coalesce", "ExpressionWrapper", "Func", "PageNumberPagination", "LimitOffsetPagination",
+    "CursorPagination", "DjangoFilterBackend", "SearchFilter", "OrderingFilter", "SessionAuthentication",
+    "BasicAuthentication", "TokenAuthentication", "DefaultRouter", "SimpleRouter", "PasswordResetTokenGenerator",
+    "Signal", "TestCase", "APITestCase", "APIClient", "UUIDField", "CharField", "TextField", "DateField", "DateTimeField",
+    "BooleanField", "IntegerField", "ForeignKey", "OneToOneField", "ManyToManyField", "JSONField", "EmailField"}
+
+GLOSS_ID_RE = re.compile(r"^\s*[-*]\s*.+?\s*→\s*`([^`]+)`", re.M)
+
+
+def glossary_ids(work):
+    p = os.path.join(work, "glossary.md")
+    return GLOSS_ID_RE.findall(open(p, encoding="utf-8").read()) if os.path.exists(p) else []
+
+
+def reference_names(work, map_dir):
+    """Names of the reference that a guide must not show: the classes and functions of the inventory and the model
+    names of the catalog, except glossary identifiers and framework names."""
+    inv = _load(os.path.join(work, "inventory.json"), {"features": {}, "shared": []})
+    names = set()
+    for d in inv.get("features", {}).values():
+        for cid in d.get("components", []):
+            names.add(cid.split("#", 1)[1].split(".")[0])
+    for cid in inv.get("shared", []):
+        names.add(cid.split("#", 1)[1].split(".")[0])
+    for v in (_load(os.path.join(map_dir, "models.json"), {}) or {}).values():
+        names.add(v["name"])
+    keep = {g.lower() for g in glossary_ids(work)} | {n.lower() for n in FRAMEWORK_NAMES}
+    return sorted(n for n in names if n and n.lower() not in keep and len(n) > 2)
+
+
+def catalog_lines(map_dir, model_ids):
+    """Catalog lines of the given model ids (path#Name), in the order given."""
+    cat = {}
+    for ln in open(os.path.join(map_dir, "models_catalog.txt"), encoding="utf-8").read().splitlines():
+        m = re.match(r"^(\S+) \[([^\]]+)\]", ln)
+        if m:
+            cat[f"{m.group(2)}#{m.group(1)}"] = ln
+    out = [cat[i] for i in dict.fromkeys(model_ids) if i in cat]
+    return "\n".join(out) or "(none)"
+
+
+def feature_list(data):
+    return "\n".join(f"- {f['id']} - {f['title']}" for f in data["features"])
+
+
+def shared_units(work):
+    tr = _load(os.path.join(work, "trace", "SHARED.json"), {"trace": []})
+    return sorted(set(tr.get("units", [])) | {t["unit"] for t in tr.get("trace", []) if t.get("unit")})
+
+
+def _models_of(work, map_dir, comp_ids, feature_ids):
+    models = _load(os.path.join(map_dir, "models.json"), {}) or {}
+    ids = [c for c in comp_ids if c in models]
+    for fid in feature_ids:
+        mp = _load(os.path.join(work, "concepts", f"{fid}.json"), {"entities": []})
+        ids += [e.get("chosen") for e in mp.get("entities", []) if "#" in str(e.get("chosen", ""))]
+    return ids
+
+
+def build_shared(work, map_dir):
     inv = _load(os.path.join(work, "inventory.json")); data = _load(os.path.join(work, "features.json"))
     ev_all = {}
     for f in data["features"]:
@@ -321,46 +542,12 @@ def build_shared(work):
                 excerpts.append(f"### {cid} (from {sid})\n{cs[i:end].strip()[:3000]}")
                 break
     lst = "\n".join(f"- {c} — {inv['roles'].get(c, '')}" for c in inv["shared"]) or "(none)"
-    return fill(SHARED, GUIDE_FORMAT=GUIDE_FORMAT, SYNTH_RULES=SYNTH_RULES,
-                GLOSSARY=open(os.path.join(work, "glossary.md"), encoding="utf-8").read(),
-                SHARED_COMPONENTS=lst, EVIDENCE_EXCERPTS="\n".join(excerpts) or "(none)")
-
-
-def alternatives(work, map_dir, feature_id, inv_components):
-    """Lower-ranked candidates of entities that share one best model, not confirmed by evidence (max. 3)."""
-    mp = _load(os.path.join(work, "concepts", f"{feature_id}.json"), {"entities": []}); best = {}
-    for e in mp.get("entities", []):
-        cs = [c for c in e.get("candidates", []) if "#" in str(c.get("model_id", ""))]
-        if cs:
-            best[e["entity"]] = (max(cs, key=lambda c: CONF_RANK.get(c.get("confidence"), 0))["model_id"], cs)
-    count = {}
-    for m, _ in best.values():
-        count[m] = count.get(m, 0) + 1
-    bests = {m for m, _ in best.values()}; confirmed = {c.split("#")[1].split(".")[0] for c in inv_components}
-    alts, conf = {}, {}
-    for ent, (m, cs) in best.items():
-        if count[m] < 2:
-            continue
-        for c in cs:
-            mid = c["model_id"]; nm = mid.split("#")[-1]
-            if mid != m and mid not in bests and nm not in confirmed:
-                alts.setdefault(mid, set()).add(ent)
-                conf[mid] = max(conf.get(mid, 0), CONF_RANK.get(c.get("confidence"), 0))
-    cat = {ln.split(" ")[0]: ln for ln in open(os.path.join(map_dir, "models_catalog.txt"), encoding="utf-8").read().splitlines() if ln.strip()}
-    M = _load(os.path.join(map_dir, "models.json"), {}); byname = {v["name"]: k for k, v in M.items()}
-
-    def targets(k):
-        return {byname.get(f["target"].split(".")[-1].strip("\"'")) for f in M.get(k, {}).get("fields", [])
-                if f.get("type") in ("ForeignKey", "OneToOneField", "ManyToManyField") and f.get("target")} - {None}
-    out = []
-    for mid, es in sorted(alts.items(), key=lambda kv: (-conf[kv[0]], -len(kv[1]), kv[0]))[:3]:
-        shared = {best[e][0] for e in es}
-        links = [L for L in M if L != mid and mid in targets(L) and targets(L) & shared]
-        line = cat.get(mid.split("#")[-1], "")
-        if links:
-            line += " | link models: " + " ; ".join(cat.get(M[L]["name"], M[L]["name"]) for L in links[:3])
-        out.append((mid, sorted(es), line))
-    return out
+    req = open(os.path.join(work, "requirements.md"), encoding="utf-8").read()
+    return fill(SHARED, NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT, SYNTH_RULES=SYNTH_RULES, TRACE_RULES=TRACE_RULES,
+                GLOSSARY=open(os.path.join(work, "glossary.md"), encoding="utf-8").read(), REQUIREMENTS=req,
+                SHARED_COMPONENTS=lst, EVIDENCE_EXCERPTS="\n".join(excerpts) or "(none)",
+                CATALOG_LINES=catalog_lines(map_dir, _models_of(work, map_dir, inv["shared"], [f["id"] for f in data["features"]])),
+                REFERENCE_NAMES=", ".join(reference_names(work, map_dir)) or "(none)")
 
 
 def build_syntheses(work, map_dir, guide_dir):
@@ -369,16 +556,16 @@ def build_syntheses(work, map_dir, guide_dir):
     cov = _load(os.path.join(work, "coverage.json"))
     sp = os.path.join(guide_dir, "SHARED.md")
     shared = open(sp, encoding="utf-8").read() if os.path.exists(sp) else "(no SHARED guide)"
+    units = ", ".join(shared_units(work)) or "(none)"
     gl = open(os.path.join(work, "glossary.md"), encoding="utf-8").read(); out = []
+    banned = ", ".join(reference_names(work, map_dir)) or "(none)"
     for f in data["features"]:
         fid = f["id"]; ctx = open(os.path.join(work, "context", f"{fid}.md"), encoding="utf-8").read()
         routes = ctx[ctx.find("## (d)"):] if "## (d)" in ctx else ""
         fi = inv["features"][fid]
         invl = "\n".join(f"- {c}" + (" [supports a covered step]" if c in fi["covered"] else "")
                          + (" [carries a rule]" if c in fi.get("rule", []) else "")
-                         + (" [shared: described in SHARED]" if c in inv["shared"] else "") for c in fi["components"])
-        alts = alternatives(work, map_dir, fid, fi["components"])
-        alt_txt = fill(ALTERNATIVES, ALTERNATIVE_LINES="\n".join(f"  - {nm} (candidate for {', '.join(es)}): {ln}" for nm, es, ln in alts)) if alts else ""
+                         + (" [shared]" if c in inv["shared"] else "") for c in fi["components"]) or "(none)"
         if fid in cov.get("no_coverage", []):
             mode = COVERAGE_NONE
         else:
@@ -386,9 +573,64 @@ def build_syntheses(work, map_dir, guide_dir):
                                for sid, lab in cov["scenarios"].items() if sid.split(".")[0] == fid)
             mode = fill(COVERAGE_LABELS, LABELS=labels)
         evs = evidence_texts(work, fid)
-        out.append((fid, fill(SYNTHESIS, FEATURE_ID=fid, COVERAGE_INSTRUCTIONS=mode, ALTERNATIVES=alt_txt,
-                              GUIDE_FORMAT=GUIDE_FORMAT, SYNTH_RULES=SYNTH_RULES, GLOSSARY=gl, FEATURE_TITLE=f["title"],
-                              FEATURE_GHERKIN=f["gherkin"], INVENTORY=invl, SHARED_GUIDE=shared,
+        out.append((fid, fill(SYNTHESIS, FEATURE_ID=fid, COVERAGE_INSTRUCTIONS=mode, NAMING_RULES=NAMING_RULES,
+                              GUIDE_FORMAT=GUIDE_FORMAT, STEP_RULES=STEP_RULES, SYNTH_RULES=SYNTH_RULES, TRACE_RULES=TRACE_RULES,
+                              GLOSSARY=gl, FEATURE_LIST=feature_list(data), FEATURE_TITLE=f["title"],
+                              FEATURE_GHERKIN=f["gherkin"], INVENTORY=invl, SHARED_UNITS=units, SHARED_GUIDE=shared,
                               EVIDENCE="\n".join(f"## Evidence {k}\n{v}" for k, v in evs.items()),
-                              ROUTES_AND_DEPENDENCIES=routes)))
+                              CATALOG_LINES=catalog_lines(map_dir, _models_of(work, map_dir, fi["components"], [fid])),
+                              ROUTES_AND_DEPENDENCIES=routes, REFERENCE_NAMES=banned)))
     return out
+
+
+GUIDE_TITLES = ["Feature objective and coverage", "Libraries and their roles", "Structural pattern", "Core components",
+                "Call flow", "Implementation steps", "Differences and pitfalls"]
+
+
+def build_coherence(work, guide_dir):
+    """One prompt: SHARED section 4 and section 6 of every feature guide."""
+    data = _load(os.path.join(work, "features.json"))
+    sp = os.path.join(guide_dir, "SHARED.md")
+    shared = open(sp, encoding="utf-8").read() if os.path.exists(sp) else ""
+    steps = []
+    for f in data["features"]:
+        gp = os.path.join(guide_dir, f"{f['id']}.md")
+        if os.path.exists(gp):
+            s6 = section(open(gp, encoding="utf-8").read(), GUIDE_TITLES[5], GUIDE_TITLES) or "(no section 6)"
+            steps.append(f"## {f['id']} - {f['title']}\n{s6.strip()}")
+    return fill(COHERENCE, REQUIREMENTS=open(os.path.join(work, "requirements.md"), encoding="utf-8").read(),
+                SHARED_SECTION_4=(section(shared, GUIDE_TITLES[3], GUIDE_TITLES) or "(none)").strip(),
+                STEPS="\n\n".join(steps) or "(none)")
+
+
+def build_shared_check(work, map_dir, guide_dir):
+    """One prompt: SHARED against the requirements (a no-op when there is no SHARED guide)."""
+    sp = os.path.join(guide_dir, "SHARED.md")
+    if not os.path.exists(sp):
+        return NO_SHARED
+    return fill(SHARED_CHECK, NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT,
+                REQUIREMENTS=open(os.path.join(work, "requirements.md"), encoding="utf-8").read(),
+                GLOSSARY=open(os.path.join(work, "glossary.md"), encoding="utf-8").read(),
+                SHARED_GUIDE=open(sp, encoding="utf-8").read(),
+                REFERENCE_NAMES=", ".join(reference_names(work, map_dir)) or "(none)")
+
+
+def build_revisions(work, map_dir, guide_dir):
+    """One prompt per feature guide named in a conflict; a single no-op item when there is no conflict."""
+    data = _load(os.path.join(work, "features.json"))
+    conflicts = _load(os.path.join(work, "conflicts.json"), {"conflicts": []})["conflicts"]
+    sp = os.path.join(guide_dir, "SHARED.md")
+    shared = open(sp, encoding="utf-8").read() if os.path.exists(sp) else "(no SHARED guide)"
+    banned = ", ".join(reference_names(work, map_dir)) or "(none)"
+    out = []
+    for f in data["features"]:
+        mine = [c for c in conflicts if f["id"] in c.get("features", [])]
+        gp = os.path.join(guide_dir, f"{f['id']}.md")
+        if not mine or not os.path.exists(gp):
+            continue
+        cl = "\n".join(f"- {c['entity']}: {c['conflict']} Resolution: {c['resolution']} (guides: {', '.join(c['features'])})" for c in mine)
+        out.append((f["id"], fill(REVISION, FEATURE_ID=f["id"], NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT,
+                                  STEP_RULES=STEP_RULES, CONFLICTS=cl, GUIDE=open(gp, encoding="utf-8").read(),
+                                  FEATURE_TITLE=f["title"], FEATURE_GHERKIN=f["gherkin"], FEATURE_LIST=feature_list(data),
+                                  SHARED_GUIDE=shared, REFERENCE_NAMES=banned)))
+    return out or [("none", NO_REVISION)]

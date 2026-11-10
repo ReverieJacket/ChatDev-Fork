@@ -6,6 +6,7 @@ import re
 
 import binascii
 import os
+import threading
 from typing import Any, Dict, List, Optional, Union
 from urllib.parse import unquote_to_bytes
 
@@ -25,6 +26,30 @@ from entity.tool_spec import ToolSpec
 from runtime.node.agent import ModelProvider
 from runtime.node.agent import ModelResponse
 from utils.token_tracker import TokenUsage
+
+
+def _with_deadline(fn, payload, seconds):
+    """Run fn(**payload) and give up after `seconds` of wall-clock time.
+
+    The client timeout counts the time between received bytes, so a connection kept alive by the server without an
+    answer never times out. The abandoned call keeps running in a daemon thread until the server closes it; its
+    answer is discarded. The raised error message contains "timeout", so the node retry policy can repeat the call.
+    """
+    box = {}
+
+    def run():
+        try:
+            box["result"] = fn(**payload)
+        except BaseException as exc:  # re-raised in the caller thread
+            box["error"] = exc
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(seconds)
+    if worker.is_alive():
+        raise TimeoutError(f"model call timeout: no complete answer in {seconds} s")
+    if "error" in box:
+        raise box["error"]
+    return box["result"]
 
 
 class OpenAIProvider(ModelProvider):
@@ -61,13 +86,20 @@ class OpenAIProvider(ModelProvider):
     ) -> ModelResponse:
         """
         Call the OpenAI model with the given messages and parameters.
+        Optional param `call_deadline` (seconds): wall-clock limit of each request; it is not sent to the API.
         """
+        kwargs = dict(kwargs)
+        deadline = kwargs.pop("call_deadline", None)
+
+        def create(fn, payload):
+            return _with_deadline(fn, payload, float(deadline)) if deadline else fn(**payload)
+
         # 1. Determine if we should use Chat Completions directly
         is_chat = self._is_chat_completions_mode(client)
         
         if is_chat:
             request_payload = self._build_chat_payload(conversation, tool_specs, kwargs)
-            response = client.chat.completions.create(**request_payload)
+            response = create(client.chat.completions.create, request_payload)
             self._track_token_usage(response)
             self._append_chat_response_output(timeline, response)
             message = self._deserialize_chat_response(response)
@@ -76,14 +108,14 @@ class OpenAIProvider(ModelProvider):
         # 2. Try Responses API with fallback
         request_payload = self._build_request_payload(timeline, tool_specs, kwargs)
         try:
-            response = client.responses.create(**request_payload)
+            response = create(client.responses.create, request_payload)
             self._track_token_usage(response)
             self._append_response_output(timeline, response)
             message = self._deserialize_response(response)
             return ModelResponse(message=message, raw_response=response)
         except Exception as e:
             new_request_payload = self._build_chat_payload(conversation, tool_specs, kwargs)
-            response = client.chat.completions.create(**new_request_payload)
+            response = create(client.chat.completions.create, new_request_payload)
             self._track_token_usage(response)
             self._append_chat_response_output(timeline, response)
             message = self._deserialize_chat_response(response)

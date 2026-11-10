@@ -30,7 +30,10 @@ def _git(args, cwd=None):
 
 
 def clone_reference(url, commit, backend_root, dest):
-    """Clone `url` into `dest` and check out `commit`, materializing only `backend_root` (sparse checkout)."""
+    """Clone `url` into `dest` and check out `commit`, materializing only `backend_root` (sparse checkout).
+    A `backend_root` of "" or "." means the whole repository: no sparse checkout, since "git sparse-checkout set ."
+    brings only the files at the root, without subfolders."""
+    whole = (backend_root or "").strip() in ("", ".", "./")
     dest = Path(dest)
     if (dest / ".git").exists():
         head = _git(["rev-parse", "HEAD"], cwd=dest)
@@ -40,10 +43,11 @@ def clone_reference(url, commit, backend_root, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     _git(["-c", "core.longpaths=true", "clone", "--filter=blob:none", "--no-checkout", url, str(dest)])
     _git(["config", "core.longpaths", "true"], cwd=dest)
-    _git(["sparse-checkout", "set", backend_root], cwd=dest)
+    if not whole:
+        _git(["sparse-checkout", "set", backend_root], cwd=dest)
     _git(["checkout", "--quiet", commit], cwd=dest)
     head = _git(["rev-parse", "HEAD"], cwd=dest)
-    if not (dest / backend_root).is_dir():
+    if not whole and not (dest / backend_root).is_dir():
         raise RuntimeError(f"backend root '{backend_root}' not found in {url} at {commit}")
     return head
 
@@ -474,14 +478,36 @@ def models_catalog(root, out):
     return {"models": len(cat), "abstract": sum(1 for c in cat.values() if c["abstract"]), "django_auth_models": sorted(need)}
 
 
+def _unused_models(out, cat):
+    """Concrete models that no code outside their own model file queries (schema.json) or names in a framework
+    attribute (framework_links.json). Empty when those maps are not there."""
+    sp, fp = os.path.join(out, "schema.json"), os.path.join(out, "framework_links.json")
+    if not (os.path.exists(sp) and os.path.exists(fp)):
+        return set()
+    S = json.load(open(sp, encoding="utf-8")); FL = json.load(open(fp, encoding="utf-8"))
+    used = {e["to"] for e in FL["edges"] if e.get("rule") == "R1"}
+    channels = {}
+    for f in S.get("facts", []):
+        channels.setdefault(f["channel"], set()).add(f["symbol"]["qualifiedName"].split("#")[0])
+    for cid, m in cat.items():
+        keys = [m["db_table"]] if m.get("db_table") else []
+        keys += [m["name"] + ".objects", m["name"]]
+        if any(ch in channels and channels[ch] - {m["module"]} for ch in keys):
+            used.add(cid)
+    return {cid for cid, m in cat.items() if not m.get("abstract") and cid not in used}
+
+
 def catalog_text(out):
-    """map/models_catalog.txt: one line per model, `Name [file] (bases) [abstract] [proxy]: field:type->target, ...`."""
+    """map/models_catalog.txt: one line per model, `Name [file] (bases) [abstract] [proxy] [unused]: field:type->target, ...`.
+    [unused]: no view, serializer or query outside the model file uses it (only when the call maps exist)."""
     cat = json.load(open(os.path.join(out, "models.json"), encoding="utf-8"))
     bp = os.path.join(out, "models_builtin.json")
     builtin = json.load(open(bp, encoding="utf-8"))["models"] if os.path.exists(bp) else {}
+    unused = {cat[c]["name"] + "|" + cat[c]["module"] for c in _unused_models(out, cat)}
 
     def line(m):
         flags = (" [abstract]" if m.get("abstract") else "") + (" [proxy]" if m.get("proxy") else "")
+        flags += " [unused]" if f"{m['name']}|{m['module']}" in unused else ""
         fields = ", ".join(f"{f['name']}:{f['type']}" + (f"->{f['target']}" if f.get("target") else "") for f in m["fields"])
         return f"{m['name']} [{m['module']}] ({', '.join(m['bases'])}){flags}: {fields}"
     lines = [line(m) for m in sorted(cat.values(), key=lambda m: m["name"])] + [line(m) for m in builtin.values()]
@@ -516,7 +542,7 @@ def map_repository(backend_root, out, revision):
     summary["tree"] = build_tree(backend_root, out)
     summary["framework_links"] = framework_links(backend_root, out)
     summary["models"] = models_catalog(backend_root, out)
-    summary["catalog_text"] = catalog_text(out)
     summary["pythograph"] = run_pythograph(backend_root, out, revision)
+    summary["catalog_text"] = catalog_text(out)
     summary["seconds"] = round(time.time() - t0, 1)
     return summary

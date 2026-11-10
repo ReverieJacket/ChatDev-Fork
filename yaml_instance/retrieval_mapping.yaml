@@ -2,12 +2,20 @@
 # implementation guide per feature. Edge functions: functions/edge_processor/retrieval_steps.py.
 # Tools: functions/function_calling/retrieval_tools.py. Output: WareHouse/<session>/retrieval/guide/.
 # Model provider, set in .env: BASE_URL, API_KEY, MODEL_NAME.
+# Model params: sampling of the non-thinking mode; extra_body goes as is in the request body (reasoning off, provider
+# routing restricted to fp8 weights and a price ceiling; no sort, so the router spreads the calls over the providers
+# left and moves away from the ones failing, rate-limited or slow).
+# Retry: the default retry messages plus an empty response from the API (no choices), which the provider cannot read;
+# up to 7 attempts with a random exponential wait of 5 to 60 s, so that a provider outage of a few minutes is outlived.
+# call_deadline: wall-clock limit of each model call, in seconds (not sent to the API); past it the call is retried.
+# max_parallel: map instances in parallel (5 for explorer and synthesis, 3 for the others); the scenarios of one
+# feature still run one at a time (retrieval tools).
 version: 0.4.0
 vars:
   # Reference repository: git URL, commit, and the folder of the Django backend inside the repository
-  REF_REPO_URL: ""
-  REF_COMMIT: ""
-  REF_BACKEND_ROOT: ""
+  REF_REPO_URL: "https://github.com/makeplane/plane"
+  REF_COMMIT: "618d0eb74658329a6f6e92434ac54231422c5b96"
+  REF_BACKEND_ROOT: "apps/api"
 graph:
   id: retrieval_mapping
   description: Maps a reference Django/DRF repository and writes one implementation guide per feature of the requirements.
@@ -38,7 +46,24 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Glossary Builder. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 180
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
@@ -55,7 +80,24 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Concept Profiler. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 180
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
@@ -70,7 +112,7 @@ graph:
 
     - id: Retrieval Concept Matching
       type: agent
-      description: Reference models matching each entity profile by structure (one instance per feature).
+      description: Reference models matching every entity of the requirements by structure (one instance, all profiles together).
       context_window: 0
       config:
         provider: openai
@@ -78,12 +120,71 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Concept Mapper. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 180
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
               tools:
                 - name: save_concepts
+                  parameters:
+                    type: object
+                    properties:
+                      entities:
+                        type: array
+                        description: One object per entity of the profiles
+                        items:
+                          type: object
+                          properties:
+                            entity:
+                              type: string
+                              description: Entity name, as in the profiles
+                            candidates:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  model_id:
+                                    type: string
+                                    description: path#Class from the catalog, or "no match"
+                                  confidence:
+                                    type: string
+                                    enum:
+                                    - high
+                                    - medium
+                                    - low
+                                    - no match
+                                  evidence:
+                                    type: string
+                                    description: Fields and relations that match
+                                  mismatch:
+                                    type: string
+                                    description: Fields and relations that do not match; for "no match", why
+                                required:
+                                - model_id
+                                - confidence
+                                - evidence
+                          required:
+                          - entity
+                          - candidates
+                    required:
+                    - entities
 
     - id: Concepts Collector
       type: passthrough
@@ -101,7 +202,24 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Code Explorer. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 180
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
@@ -112,16 +230,187 @@ graph:
                 - name: view_file_content
                 - name: view_class_details
                 - name: view_function_details
+                - name: view_symbols
                 - name: find_references
                 - name: find_dependencies
                 - name: list_routes
                 - name: orm_usage
                 - name: read_evidence
                 - name: save_evidence
+                  parameters:
+                    type: object
+                    properties:
+                      scenario:
+                        type: string
+                        description: The scenario id, RFxx.n
+                      traceability:
+                        type: array
+                        description: One object per Gherkin step of the scenario, numbered from 1 in order
+                        items:
+                          type: object
+                          properties:
+                            step:
+                              type: integer
+                              description: Step number, from 1
+                            status:
+                              type: string
+                              enum:
+                              - covered
+                              - partial
+                              - not covered
+                              - not verified
+                            components:
+                              type: array
+                              items:
+                                type: string
+                              description: Component ids (path/file.py#Name) that show the step; required for covered and partial
+                            calls:
+                              type: array
+                              items:
+                                type: integer
+                              description: Call numbers; required for not covered (at least one call that opened code)
+                            note:
+                              type: string
+                              description: What the code shows for this step
+                          required:
+                          - step
+                          - status
+                          - note
+                      components:
+                        type: string
+                        description: 'Markdown: for each confirmed component, its id (path/file.py#Name), a one-line role and its signature
+                          as seen'
+                      flow:
+                        type: string
+                        description: 'Markdown: how the components communicate in this scenario'
+                      differences:
+                        type: string
+                        description: 'Markdown, one bullet per item, each starting with its kind: [requirement only], [reference
+                          only] or [pitfall]'
+                      not_verified:
+                        type: string
+                        description: 'One line: what was not verified'
+                    required:
+                    - scenario
+                    - traceability
+                    - components
+                    - flow
+                    - differences
 
     - id: Explorer Collector
       type: passthrough
       description: Waits for every scenario; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Explorer Retry
+      type: agent
+      description: Explores again each scenario left without evidence (model error); same prompt and tools as the explorer.
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Code Explorer. Follow the instructions in the message.
+        params:
+          call_deadline: 180
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: list_models
+                - name: list_repository_structure
+                - name: search_keyword_include_code
+                - name: view_file_content
+                - name: view_class_details
+                - name: view_function_details
+                - name: view_symbols
+                - name: find_references
+                - name: find_dependencies
+                - name: list_routes
+                - name: orm_usage
+                - name: read_evidence
+                - name: save_evidence
+                  parameters:
+                    type: object
+                    properties:
+                      scenario:
+                        type: string
+                        description: The scenario id, RFxx.n
+                      traceability:
+                        type: array
+                        description: One object per Gherkin step of the scenario, numbered from 1 in order
+                        items:
+                          type: object
+                          properties:
+                            step:
+                              type: integer
+                              description: Step number, from 1
+                            status:
+                              type: string
+                              enum:
+                              - covered
+                              - partial
+                              - not covered
+                              - not verified
+                            components:
+                              type: array
+                              items:
+                                type: string
+                              description: Component ids (path/file.py#Name) that show the step; required for covered and partial
+                            calls:
+                              type: array
+                              items:
+                                type: integer
+                              description: Call numbers; required for not covered (at least one call that opened code)
+                            note:
+                              type: string
+                              description: What the code shows for this step
+                          required:
+                          - step
+                          - status
+                          - note
+                      components:
+                        type: string
+                        description: 'Markdown: for each confirmed component, its id (path/file.py#Name), a one-line role and its signature
+                          as seen'
+                      flow:
+                        type: string
+                        description: 'Markdown: how the components communicate in this scenario'
+                      differences:
+                        type: string
+                        description: 'Markdown, one bullet per item, each starting with its kind: [requirement only], [reference
+                          only] or [pitfall]'
+                      not_verified:
+                        type: string
+                        description: 'One line: what was not verified'
+                    required:
+                    - scenario
+                    - traceability
+                    - components
+                    - flow
+                    - differences
+
+    - id: Explorer Retry Collector
+      type: passthrough
+      description: Waits for every retried scenario; forwards one signal.
       context_window: 0
       config: {}
 
@@ -135,12 +424,129 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Shared Units Writer. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
               tools:
                 - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Retrieval Shared Check
+      type: agent
+      description: Checks guide/SHARED.md against the requirements and revises it before the feature guides copy it (one instance).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Shared Units Reviewer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
 
     - id: Retrieval Synthesis
       type: agent
@@ -152,16 +558,202 @@ graph:
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
         role: You are a Guide Writer. Follow the instructions in the message.
-        params: {}
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
         tooling:
           - type: function
             config:
               tools:
                 - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
 
     - id: Synthesis Collector
       type: passthrough
       description: Waits for every guide; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Coherence Check
+      type: agent
+      description: Finds conflicts between the implementation steps of the guides and the domain model (one instance).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Coherence Reviewer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_conflicts
+                  parameters:
+                    type: object
+                    properties:
+                      conflicts:
+                        type: array
+                        description: One object per conflict; an empty list if there is none
+                        items:
+                          type: object
+                          properties:
+                            features:
+                              type: array
+                              items:
+                                type: string
+                              description: Feature ids whose guides must change
+                            entity:
+                              type: string
+                              description: Glossary identifier or rule
+                            conflict:
+                              type: string
+                            resolution:
+                              type: string
+                              description: The version to keep
+                          required:
+                          - features
+                          - entity
+                          - conflict
+                          - resolution
+                    required:
+                    - conflicts
+
+    - id: Retrieval Guide Revision
+      type: agent
+      description: Rewrites a feature guide to resolve its conflicts (one instance per guide with conflicts).
+      context_window: 0
+      config:
+        provider: openai
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Guide Reviser. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+        retry:
+          max_attempts: 7
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Revision Collector
+      type: passthrough
+      description: Waits for every revision; forwards one signal.
       context_window: 0
       config: {}
 
@@ -202,7 +794,7 @@ graph:
           config:
             json_path: items
         config:
-          max_parallel: 1
+          max_parallel: 3
 
     # Profiles are saved by the tool save_profiles inside the node
     - from: Retrieval Concept Profiles
@@ -212,7 +804,7 @@ graph:
       carry_data: true
       keep_message: false
 
-    # Check the saved profiles -> one matching prompt per feature (profiles + catalog)
+    # Check the saved profiles -> one matching prompt for the whole requirements (all profiles + catalog)
     - from: Profiles Collector
       to: Retrieval Concept Matching
       trigger: true
@@ -223,16 +815,8 @@ graph:
         type: function
         config:
           name: retrieval_matching_list
-      dynamic:
-        type: map
-        split:
-          type: json_path
-          config:
-            json_path: items
-        config:
-          max_parallel: 1
 
-    # Concepts are saved by the tool save_concepts inside the node (profiles + candidates in work/concepts/RFxx.json)
+    # Concepts are saved by the tool save_concepts inside the node (work/concept_map.json and work/concepts/RFxx.json)
     - from: Retrieval Concept Matching
       to: Concepts Collector
       trigger: true
@@ -258,7 +842,7 @@ graph:
           config:
             json_path: items
         config:
-          max_parallel: 1
+          max_parallel: 5
 
     - from: Retrieval Explorer
       to: Explorer Collector
@@ -267,8 +851,36 @@ graph:
       carry_data: true
       keep_message: false
 
-    # Inventory and coverage -> SHARED prompt
+    # Scenarios left without evidence (instance stopped by a model error) -> one explorer prompt each, with a new
+    # budget of exploration calls (one no-op item when there is none)
     - from: Explorer Collector
+      to: Retrieval Explorer Retry
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_explorer_retry
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 5
+
+    - from: Retrieval Explorer Retry
+      to: Explorer Retry Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Inventory and coverage -> SHARED prompt (a scenario still without evidence is saved as not verified)
+    - from: Explorer Retry Collector
       to: Retrieval Shared Units
       trigger: true
       condition: 'true'
@@ -279,8 +891,20 @@ graph:
         config:
           name: retrieval_inventory
 
-    # One synthesis prompt per feature
+    # SHARED checked against the requirements (and revised) before the feature guides are written from it
     - from: Retrieval Shared Units
+      to: Retrieval Shared Check
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_shared_check
+
+    # One synthesis prompt per feature
+    - from: Retrieval Shared Check
       to: Retrieval Synthesis
       trigger: true
       condition: 'true'
@@ -297,7 +921,7 @@ graph:
           config:
             json_path: items
         config:
-          max_parallel: 1
+          max_parallel: 5
 
     - from: Retrieval Synthesis
       to: Synthesis Collector
@@ -306,8 +930,47 @@ graph:
       carry_data: true
       keep_message: false
 
-    # Index, read-only guides, checksums
+    # Check that every guide exists -> coherence prompt (SHARED section 4 + section 6 of every guide)
     - from: Synthesis Collector
+      to: Retrieval Coherence Check
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_coherence
+
+    # Check the saved conflicts -> one revision prompt per guide with conflicts (one no-op item when there is none)
+    - from: Retrieval Coherence Check
+      to: Retrieval Guide Revision
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_revision_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 3
+
+    - from: Retrieval Guide Revision
+      to: Revision Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Index, read-only guides, checksums
+    - from: Revision Collector
       to: Retrieval Done
       trigger: true
       condition: 'true'
