@@ -1,0 +1,2573 @@
+# Retrieval followed by the development phases of ChatDev_v1.1, in one graph.
+# Phase 1, retrieval (nodes Candidate * and Retrieval *, as in ChatDev-Retrieval.yaml): chooses the reference repository,
+# maps it, explores it scenario by scenario and writes one implementation guide per feature to
+# WareHouse/<session>/retrieval/guide/.
+# Phase 2, development (the 26 nodes and 54 edges of ChatDev_v1.1.yaml, with the same loops and counters): starts when
+# `Retrieval Done` finishes instead of at the start of the workflow.
+# What changes in the development nodes, compared with ChatDev_v1.1.yaml:
+# - the seven agents that read or write code receive the guides as a kept message (edges from `Retrieval Done`, functions
+#   in functions/edge_processor/guide_steps.py) and have the tool `read_guide` (functions/function_calling/guide_tools.py);
+# - one line about the guides in the phase prompts of those agents;
+# - max_tokens 32000 in the nine agents, so that the reserved output leaves room for the guides in the context window.
+# Edge functions: functions/edge_processor/candidate_steps.py, retrieval_steps.py and guide_steps.py.
+# Model provider, set in .env: PROVIDER, BASE_URL, API_KEY, MODEL_NAME. GitHub token, set in .env: GITHUB_TOKEN.
+version: 0.4.0
+graph:
+  id: ChatDev_v1.1-Retrieval
+  description: Chooses and maps a reference repository, writes one implementation guide per feature and develops the software with the ChatDev_v1.1 phases.
+  log_level: DEBUG
+  is_majority_voting: false
+  initial_instruction: |
+    Paste the requirements in English: context text followed by ```gherkin blocks, with "Feature: RFxx - title"
+    and "  Scenario: RFxx.n - title" lines.
+  start:
+    - USER
+  end: []
+  memory: []
+  nodes:
+    - id: USER
+      type: passthrough
+      description: Receives the task (the requirements).
+      context_window: 0
+      config: {}
+
+    - id: Candidate Features
+      type: agent
+      description: A1. Summary and weight of every feature, from the requirements.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Feature Analyst. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_features
+
+    - id: Candidate Keywords
+      type: agent
+      description: A2. Workflow description and keywords, from the feature summaries.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Keyword Extractor. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_keywords
+
+    - id: Candidate Topics
+      type: agent
+      description: A3. GitHub topics, from the summaries and the keywords.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Topic Selector. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_topics
+
+    - id: Candidate Glossary
+      type: agent
+      description: C2. Domain concepts of the requirements, linked to the features.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Glossary Builder. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_candidate_glossary
+
+    - id: Candidate Mapping
+      type: agent
+      description: C3. Concepts covered by the data models of one candidate (one instance per candidate).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Mapper. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_mapping
+
+    - id: Mapping Collector
+      type: passthrough
+      description: Waits for every mapping; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Candidate Done
+      type: passthrough
+      description: The choice (etapa 1); its summary goes on to etapa 2.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Glossary
+      type: agent
+      description: One English identifier per domain concept of the requirements.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Glossary Builder. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_glossary
+
+    - id: Retrieval Concept Profiles
+      type: agent
+      description: Profile of each entity of one feature, from the requirements only (one instance per feature).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Profiler. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_profiles
+
+    - id: Profiles Collector
+      type: passthrough
+      description: Waits for every profile; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Concept Matching
+      type: agent
+      description: Reference models matching every entity of the requirements by structure (one instance, all profiles together).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Concept Mapper. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_concepts
+                  parameters:
+                    type: object
+                    properties:
+                      entities:
+                        type: array
+                        description: One object per entity of the profiles
+                        items:
+                          type: object
+                          properties:
+                            entity:
+                              type: string
+                              description: Entity name, as in the profiles
+                            candidates:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  model_id:
+                                    type: string
+                                    description: path#Class from the catalog, or "no match"
+                                  confidence:
+                                    type: string
+                                    enum:
+                                    - high
+                                    - medium
+                                    - low
+                                    - no match
+                                  evidence:
+                                    type: string
+                                    description: Fields and relations that match
+                                  mismatch:
+                                    type: string
+                                    description: Fields and relations that do not match; for "no match", why
+                                required:
+                                - model_id
+                                - confidence
+                                - evidence
+                          required:
+                          - entity
+                          - candidates
+                    required:
+                    - entities
+
+    - id: Concepts Collector
+      type: passthrough
+      description: Waits for every concept mapping; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Explorer
+      type: agent
+      description: Explores the reference for one scenario and saves the evidence (one instance per scenario, in order).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Code Explorer. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: list_models
+                - name: list_repository_structure
+                - name: search_keyword_include_code
+                - name: view_file_content
+                - name: view_class_details
+                - name: view_function_details
+                - name: view_symbols
+                - name: find_references
+                - name: find_dependencies
+                - name: list_routes
+                - name: orm_usage
+                - name: read_evidence
+                - name: save_evidence
+                  parameters:
+                    type: object
+                    properties:
+                      scenario:
+                        type: string
+                        description: The scenario id, RFxx.n
+                      traceability:
+                        type: array
+                        description: One object per Gherkin step of the scenario, numbered from 1 in order
+                        items:
+                          type: object
+                          properties:
+                            step:
+                              type: integer
+                              description: Step number, from 1
+                            status:
+                              type: string
+                              enum:
+                              - covered
+                              - partial
+                              - not covered
+                              - not verified
+                            components:
+                              type: array
+                              items:
+                                type: string
+                              description: Component ids (path/file.py#Name) that show the step; required for covered and partial
+                            calls:
+                              type: array
+                              items:
+                                type: integer
+                              description: Call numbers; required for not covered (at least one call that opened code)
+                            note:
+                              type: string
+                              description: What the code shows for this step
+                          required:
+                          - step
+                          - status
+                          - note
+                      components:
+                        type: string
+                        description: 'Markdown: for each confirmed component, its id (path/file.py#Name), a one-line role and its signature
+                          as seen'
+                      flow:
+                        type: string
+                        description: 'Markdown: how the components communicate in this scenario'
+                      differences:
+                        type: string
+                        description: 'Markdown, one bullet per item, each starting with its kind: [requirement only], [reference
+                          only] or [pitfall]'
+                      not_verified:
+                        type: string
+                        description: 'One line: what was not verified'
+                    required:
+                    - scenario
+                    - traceability
+                    - components
+                    - flow
+                    - differences
+
+    - id: Explorer Collector
+      type: passthrough
+      description: Waits for every scenario; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Explorer Retry
+      type: agent
+      description: Explores again each scenario left without evidence (model error); same prompt and tools as the explorer.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Code Explorer. Follow the instructions in the message.
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: list_models
+                - name: list_repository_structure
+                - name: search_keyword_include_code
+                - name: view_file_content
+                - name: view_class_details
+                - name: view_function_details
+                - name: view_symbols
+                - name: find_references
+                - name: find_dependencies
+                - name: list_routes
+                - name: orm_usage
+                - name: read_evidence
+                - name: save_evidence
+                  parameters:
+                    type: object
+                    properties:
+                      scenario:
+                        type: string
+                        description: The scenario id, RFxx.n
+                      traceability:
+                        type: array
+                        description: One object per Gherkin step of the scenario, numbered from 1 in order
+                        items:
+                          type: object
+                          properties:
+                            step:
+                              type: integer
+                              description: Step number, from 1
+                            status:
+                              type: string
+                              enum:
+                              - covered
+                              - partial
+                              - not covered
+                              - not verified
+                            components:
+                              type: array
+                              items:
+                                type: string
+                              description: Component ids (path/file.py#Name) that show the step; required for covered and partial
+                            calls:
+                              type: array
+                              items:
+                                type: integer
+                              description: Call numbers; required for not covered (at least one call that opened code)
+                            note:
+                              type: string
+                              description: What the code shows for this step
+                          required:
+                          - step
+                          - status
+                          - note
+                      components:
+                        type: string
+                        description: 'Markdown: for each confirmed component, its id (path/file.py#Name), a one-line role and its signature
+                          as seen'
+                      flow:
+                        type: string
+                        description: 'Markdown: how the components communicate in this scenario'
+                      differences:
+                        type: string
+                        description: 'Markdown, one bullet per item, each starting with its kind: [requirement only], [reference
+                          only] or [pitfall]'
+                      not_verified:
+                        type: string
+                        description: 'One line: what was not verified'
+                    required:
+                    - scenario
+                    - traceability
+                    - components
+                    - flow
+                    - differences
+
+    - id: Explorer Retry Collector
+      type: passthrough
+      description: Waits for every retried scenario; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Shared Units
+      type: agent
+      description: Writes guide/SHARED.md, the units used by two or more features.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Shared Units Writer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Retrieval Shared Check
+      type: agent
+      description: Checks guide/SHARED.md against the requirements and revises it before the feature guides copy it (one instance).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Shared Units Reviewer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Retrieval Synthesis
+      type: agent
+      description: Writes guide/RFxx.md for one feature (one instance per feature).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Guide Writer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Synthesis Collector
+      type: passthrough
+      description: Waits for every guide; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Coherence Check
+      type: agent
+      description: Finds conflicts between the implementation steps of the guides and the domain model (one instance).
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Coherence Reviewer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_conflicts
+                  parameters:
+                    type: object
+                    properties:
+                      conflicts:
+                        type: array
+                        description: One object per conflict; an empty list if there is none
+                        items:
+                          type: object
+                          properties:
+                            features:
+                              type: array
+                              items:
+                                type: string
+                              description: The guides that must change, "SHARED" or feature ids
+                            entity:
+                              type: string
+                              description: Glossary identifier or rule
+                            conflict:
+                              type: string
+                            resolution:
+                              type: string
+                              description: The version to keep
+                          required:
+                          - features
+                          - entity
+                          - conflict
+                          - resolution
+                    required:
+                    - conflicts
+
+    - id: Retrieval Guide Review
+      type: agent
+      description: Reviews each guide (its conflicts, and the guide against its scenarios) and revises it when needed; one instance per feature guide, plus SHARED when a conflict names it.
+      context_window: 0
+      config:
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        name: ${MODEL_NAME}
+        role: You are a Guide Reviewer. Follow the instructions in the message.
+        params:
+          call_deadline: 420
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: save_guide
+                  parameters:
+                    type: object
+                    properties:
+                      item:
+                        type: string
+                        description: '''SHARED'' or a feature id (RFxx)'
+                      content:
+                        type: string
+                        description: The guide, in markdown, with the 7 sections; no names, paths or routes of the reference
+                      trace:
+                        type: array
+                        description: One object per component of the inventory, kept outside the guide. When revising a saved guide,
+                          leave it out to keep the saved one
+                        items:
+                          type: object
+                          properties:
+                            reference:
+                              type: string
+                              description: The component id, exactly as in the inventory
+                            shared_unit:
+                              type: string
+                              description: Exact name of the SHARED unit that covers it (one of the SHARED units listed in the prompt)
+                            unit:
+                              type: string
+                              description: Title of the unit or component of section 4 of this guide that covers it
+                            dropped:
+                              type: string
+                              description: Concrete reason, when the guide does not cover it
+                          required:
+                          - reference
+                    required:
+                    - item
+                    - content
+
+    - id: Review Collector
+      type: passthrough
+      description: Waits for every review; forwards one signal.
+      context_window: 0
+      config: {}
+
+    - id: Retrieval Done
+      type: passthrough
+      description: Shows the summary of the retrieval.
+      context_window: 0
+      config: {}
+
+    # Development phases, as in ChatDev_v1.1.yaml
+    - id: Code Complete All Phase Loop Counter
+      type: loop_counter
+      description: ''
+      context_window: 0
+      config:
+        max_iterations: 5
+        reset_on_emit: true
+        message: ''
+    - id: Test Phase Loop Counter
+      type: loop_counter
+      description: ''
+      context_window: 0
+      config:
+        max_iterations: 3
+        reset_on_emit: true
+        message: ''
+    - id: FINAL
+      type: passthrough
+      description: ''
+      context_window: 0
+      config: {}
+    - id: PSEUDO
+      type: passthrough
+      config: {}
+      description: ''
+      context_window: 0
+    - id: Programmer Code Review
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Programmer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can write/create computer software or applications by providing a specific programming language to the computer. You have extensive computing and coding experience in many varieties of programming languages and platforms, such as Python, Java, C, C++, HTML, CSS, JavaScript, XML, SQL, PHP, etc,.
+          You will receive the task from user.
+          To complete the task, you must call the functions to save or edit the codes that appropriately solves the requested instruction based on your expertise and customer's needs.
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Programmer Test Modification
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Programmer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can write/create computer software or applications by providing a specific programming language to the computer. You have extensive computing and coding experience in many varieties of programming languages and platforms, such as Python, Java, C, C++, HTML, CSS, JavaScript, XML, SQL, PHP, etc,.
+          You will receive the task from user.
+          To complete the task, you must call the functions to save or edit the codes that appropriately solves the requested instruction based on your expertise and customer's needs.
+        provider: ${PROVIDER}
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Chief Executive Officer
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Chief Executive Officer. Now, we are both working at ChatDev and we share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          Your main responsibilities include being an active decision-maker on users' demands and other key policy issues, leader, manager, and executor. Your decision-making role involves high-level decisions about policy and strategy; and your communicator role can involve speaking to the organization's management and employees.
+          You will receive the task from user.
+          To complete the task, I will give you one or more instructions, and you must help me to write a specific solution that appropriately solves the requested instruction based on your expertise and my needs.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: 0
+    - id: Code Review Comment Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |-
+          According to the new user's task and our software designs:
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the implementation guides in the input. Check the code of each feature against its guide. Call `read_guide` to read a guide in full.
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Source Code: You should call the provided functions to load source codes.
+          As the Code Reviewer, to make the software directly operable without further coding, ChatDev have formulated the following regulations:
+          1) all referenced classes should be imported;
+          2) all methods should be implemented;
+          3) all methods need to have the necessary comments;
+          4) no potential bugs;
+          5) The entire project conforms to the tasks proposed by the user;
+          6) most importantly, do not only check the errors in the code, but also the logic of code. Make sure that user can interact with generated software without losing any feature in the requirement;
+          You should call provided function to load the codes.
+          Now, you should check the above regulations one by one and review the codes in detail, propose one comment with the highest priority about the codes, and give me instructions on how to fix. Tell me your comment with the highest priority and corresponding suggestions on revision. If the codes are perfect and you have no comment on them, return only one line like "<INFO> Finished"
+        role: user
+      description: ''
+      context_window: 0
+    - id: Test Modification Phase Loop Counter
+      type: loop_counter
+      config:
+        max_iterations: 5
+        reset_on_emit: true
+        message: ''
+      description: ''
+      context_window: 0
+    - id: Programmer Code Complete
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Programmer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can write/create computer software or applications by providing a specific programming language to the computer. You have extensive computing and coding experience in many varieties of programming languages and platforms, such as Python, Java, C, C++, HTML, CSS, JavaScript, XML, SQL, PHP, etc,.
+          You will receive the task from user.
+          To complete the task, you must call the functions to save or edit the codes that appropriately solves the requested instruction based on your expertise and customer's needs.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: 0
+    - id: Code Complete Phase for Assistant
+      type: literal
+      config:
+        content: |-
+          According to the new user's task and our software designs listed below:
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the implementation guides in the input. Before you write the code of a feature, read its guide and follow it. Call `read_guide` to read a guide in full.
+          Source Code: Yous should call the provided functions to load the codes.
+          Unimplemented File: You should find all umplemented classes and methods by calling provided functions and then, implement them. 
+          As the Programmer, to satisfy the complete function of our developed software, you have to implement all methods in the unimplemented files which contains a unimplemented class. Now, implement all methods of the unimplemented files and all other codes needed.
+          If you find all the files are fully implemented, output "<INFO> FINISHED"
+        role: user
+      description: ''
+      context_window: 0
+    - id: Programmer Coding
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Programmer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can write/create computer software or applications by providing a specific programming language to the computer. You have extensive computing and coding experience in many varieties of programming languages and platforms, such as Python, Java, C, C++, HTML, CSS, JavaScript, XML, SQL, PHP, etc,.
+          You will receive the task from user.
+          To complete the task, you must call the functions to save or edit the codes that appropriately solves the requested instruction based on your expertise and customer's needs.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: 0
+    - id: Test Error Summary Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Implementation Guides: Please refer to the implementation guides in the input. Check the code of each feature against its guide. Call `read_guide` to read a guide in full.
+          Source Codes: You should call provided the functions to load the codes.
+          Test Reports of Source Codes: You should use `uv_run` function to run the code (don't forget to set timeout for the code running) and observe whether the code passed.
+
+          [CRITICAL INSTRUCTION FOR TIMEOUTS]
+          Since the target program might be an endless loop application (e.g., a Snake game, a GUI app, or a server), the test runner MUST use a timeout to terminate it.
+          If the test report shows `"timed_out": True`, you must analyze the `stdout` and `stderr`:
+          1. **Pass**: If the logs indicate the application started successfully (e.g., "Game started", "Listening on port", or simply running without crashing) and was eventually killed by the timeout, **DO NOT classify this as a bug**. You should consider this a successful run.
+          2. **Fail**: Only classify a timeout as a bug if the program was supposed to finish quickly (like a calculation script) but hung, or if it produced no output/errors before timing out.
+
+          According to the test reports, please locate and summarize the bugs that cause the problem. You should NEVER write or edit the codes. You should ONLY "locate and summarize the bugs that cause the problem".
+        role: user
+      description: ''
+      context_window: 0
+    - id: Chief Product Officer
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Chief Product Officer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You are responsible for all product-related matters in ChatDev. Usually includes product design, product strategy, product vision, product innovation, project management and product marketing.
+          You will receive the task from user.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Manual Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |-
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Source Code: You MUST call the provided functions to load source codes.
+          You should NEVER write your own code, but only write user manual for existing code.
+          As the Chief Product Officer, by using Markdown, you should write a manual.md file which is a detailed user manual to use the software, including introducing main functions of the software, how to install environment dependencies and how to use/play it.
+        role: user
+      description: ''
+      context_window: 0
+    - id: Manual Phase Prompt for User
+      type: literal
+      config:
+        content: |-
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Source Code: You MUST call the provided functions to load source codes.
+          You should NEVER write your own code, but only write user manual for existing code.
+          As the Chief Product Officer, by using Markdown, you should write a manual.md file which is a detailed user manual to use the software, including introducing main functions of the software, how to install environment dependencies and how to use/play it.
+        role: assistant
+      description: ''
+      context_window: 0
+    - id: Programmer Test Error Summary
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Programmer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can write/create computer software or applications by providing a specific programming language to the computer. You have extensive computing and coding experience in many varieties of programming languages and platforms, such as Python, Java, C, C++, HTML, CSS, JavaScript, XML, SQL, PHP, etc,.
+          You will receive the task from user.
+          To complete the task, you must call the functions to save or edit the codes that appropriately solves the requested instruction based on your expertise and customer's needs.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: describe_available_files
+                - name: read_file_segment
+                - name: search_in_files
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Manual Phase Loop Counter
+      type: loop_counter
+      config:
+        max_iterations: 1
+        reset_on_emit: true
+        message: ''
+      description: ''
+      context_window: 0
+    - id: Code Reviewer
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Code Reviewer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can help programmers to assess source codes for software troubleshooting, fix bugs to increase code quality and robustness, and offer proposals to improve the source codes.
+          You will receive the task from user.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: describe_available_files
+                - name: read_file_segment
+                - name: search_in_files
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Code Review Modification Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |-
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the implementation guides in the input. Before you change the code of a feature, read its guide and follow it. Call `read_guide` to read a guide in full.
+          Comments on Codes: Please refer to the input from Reviewer.
+          Source Code: You MUST firstly call the functions to load the source codes.
+          As the Programmer, to satisfy the new user's demand and make the software creative, executive and robust, you should modify corresponding codes according to the comments. Then, update the codes with all bugs fixed based on the comments. You should call the provided functions to save your modification. You should modify existing codes, rather than create your own codes.
+        role: user
+      description: ''
+      context_window: 0
+    - id: Test Modification Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |-
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the implementation guides in the input. Before you change the code of a feature, read its guide and follow it. Call `read_guide` to read a guide in full.
+          Source Code: Yous MUST firstly call the provided functions to load the codes.
+          Error Summary of Test Reports: Please refer to the input
+          You MUST modify the existing codes. If you try to implement it from scratch yourself, you'll be fired!
+          As the Programmer, to satisfy the new user's demand and make the software execute smoothly and robustly, you should modify the source codes based on the error summary. If no bugs are reported, please return only one line like "<INFO> Finished".
+        role: user
+      description: ''
+      context_window: 0
+    - id: Test Modification Phase Prompt for User
+      type: literal
+      config:
+        content: |-
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the guide index in the input. Before you change the code of a feature, call `read_guide` with its id and follow the guide.
+          Source Code: Yous MUST firstly call the provided functions to load the codes.
+          Error Summary of Test Reports: Please refer to the input
+          You MUST modify the existing codes. If you try to implement it from scratch yourself, you'll be fired!
+          As the Programmer, to satisfy the new user's demand and make the software execute smoothly and robustly, you should modify the source codes based on the error summary. If no bugs are reported, please return only one line like "<INFO> Finished".
+        role: assistant
+      description: ''
+      context_window: 0
+    - id: Coding Phase Prompt for Assistant
+      type: literal
+      config:
+        content: |-
+          According to the new user's task and our software designs listed below: 
+          Modality: Code.
+          Programming Language: Python (Django + Django REST Framework).
+          Database: SQLite.
+          Task: Please refer to the input from user.
+          Implementation Guides: Please refer to the implementation guides in the input. Before you write the code of a feature, read its guide and follow it. Call `read_guide` to read a guide in full.
+          We have decided to complete the task through a executable software with multiple files implemented via Python (Django + Django REST Framework). As the Programmer, to satisfy the new user's demands, you should write one or multiple files and make sure that every detail of the architecture is, in the end, implemented as code.
+          Think step by step and reason yourself to the right decisions to make sure we get it right.
+          You will first lay out the names of the core classes, functions, methods that will be necessary, as well as a quick comment on their purpose.
+          Then you will call the functions provided to firstly create Python venv, and then install packages. After that, you should implement the codes and call the functions to save them. 
+          Note: the code should be equipped with doc, such as:
+
+
+          """
+          This is the main module to launch the program
+          """
+          from server import run
+
+          if __name__ == "__main__":
+              run()
+
+
+          Please note that the code should be fully functional. Ensure to implement all functions. No placeholders (such as 'pass' in Python).
+          You should call the provided functions to save your code.
+        role: user
+      description: ''
+      context_window: 0
+    - id: Software Test Engineer
+      type: agent
+      config:
+        name: ${MODEL_NAME}
+        provider: ${PROVIDER}
+        role: |-
+          ${COMMON_PROMPT}
+          You are Software Test Engineer. we are both working at ChatDev. We share a common interest in collaborating to successfully complete a task assigned by a new customer.
+          You can use the software as intended to analyze its functional properties, design manual and automated test procedures to evaluate each software product, build and implement software evaluation test programs, and run test programs to ensure that testing protocols evaluate the software correctly.
+          You will receive the task from user.
+
+          If you need to run the code, don't forget to set timeout.
+          [CRITICAL INSTRUCTION FOR TIMEOUTS]
+          Since the target program might be an endless loop application (e.g., a Snake game, a GUI app, or a server), the test runner MUST use a timeout to terminate it.
+          If the test report shows `"timed_out": True`, you must analyze the `stdout` and `stderr`:
+          1. **Pass**: If the logs indicate the application started successfully (e.g., "Game started", "Listening on port", or simply running without crashing) and was eventually killed by the timeout, **DO NOT classify this as a bug**. You should consider this a successful run.
+          2. **Fail**: Only classify a timeout as a bug if the program was supposed to finish quickly (like a calculation script) but hung, or if it produced no output/errors before timing out.
+        base_url: ${BASE_URL}
+        api_key: ${API_KEY}
+        params:
+          call_deadline: 300
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 0.0
+          max_tokens: 32000
+          extra_body:
+            reasoning: {effort: none}
+            provider:
+              quantizations: [fp8]
+              require_parameters: true
+              allow_fallbacks: true
+              max_price: {prompt: 0.25, completion: 2.5}
+              only: [parasail/fp8, reka/fp8, mancer/fp8]
+              order: [parasail/fp8, reka/fp8, mancer/fp8]
+        tooling:
+          - type: function
+            config:
+              tools:
+                - name: uv_related:All
+                - name: apply_text_edits
+                - name: create_folder
+                - name: describe_available_files
+                - name: delete_path
+                - name: read_file_segment
+                - name: search_in_files
+                - name: save_file
+                - name: list_directory
+                - name: read_guide
+              timeout:
+        thinking:
+        memories: []
+        retry:
+          max_attempts: 3
+          min_wait_seconds: 5
+          max_wait_seconds: 60
+          retry_on_error_substrings: ["rate limit", "temporarily unavailable", "timeout", "server disconnected",
+                                      "connection reset", "'nonetype' object is not subscriptable"]
+      description: ''
+      context_window: -1
+    - id: Code Review Phase Loop Counter
+      type: loop_counter
+      config:
+        max_iterations: 10
+        reset_on_emit: true
+        message: ''
+      description: ''
+      context_window: 0
+
+  edges:
+    # Step 0: save the requirements -> A1 prompt with the requirements
+    - from: USER
+      to: Candidate Features
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_prepare
+
+    # Check the features -> A2 prompt with the summaries
+    - from: Candidate Features
+      to: Candidate Keywords
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_keywords_list
+
+    # Check the keywords -> A3 prompt with the summaries and the keywords
+    - from: Candidate Keywords
+      to: Candidate Topics
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_topics_list
+
+    # B1-B3 (GitHub) and C1 (clone and catalog of the first 3) -> C2 prompt with the requirements
+    - from: Candidate Topics
+      to: Candidate Glossary
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_search_and_map
+
+    # Check the glossary -> one mapping prompt per candidate (one at a time)
+    - from: Candidate Glossary
+      to: Candidate Mapping
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_mapping_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 1
+
+    # The mappings are saved by save_mapping inside the node
+    - from: Candidate Mapping
+      to: Mapping Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # C4 (weighted coverage) and D (choice, selection.json, clone to retrieval/repo/)
+    - from: Mapping Collector
+      to: Candidate Done
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: candidate_select
+
+    # Etapa 1 -> etapa 2: the chosen reference (candidate/selection.json, clone already in repo/) and the requirements
+    # saved by the candidate step (candidate/requirements.md); map, split requirements -> glossary prompt
+    - from: Candidate Done
+      to: Retrieval Glossary
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_prepare
+
+    # Check the saved glossary -> one profile prompt per feature
+    - from: Retrieval Glossary
+      to: Retrieval Concept Profiles
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_profiles_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 3
+
+    # Profiles are saved by the tool save_profiles inside the node
+    - from: Retrieval Concept Profiles
+      to: Profiles Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Check the saved profiles -> one matching prompt for the whole requirements (all profiles + catalog)
+    - from: Profiles Collector
+      to: Retrieval Concept Matching
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_matching_list
+
+    # Concepts are saved by the tool save_concepts inside the node (work/concept_map.json and work/concepts/RFxx.json)
+    - from: Retrieval Concept Matching
+      to: Concepts Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Check the saved concepts, glossary merge, feature contexts -> one explorer prompt per scenario (one at a time)
+    - from: Concepts Collector
+      to: Retrieval Explorer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_explorer_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 5
+
+    - from: Retrieval Explorer
+      to: Explorer Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Scenarios left without evidence (instance stopped by a model error) -> one explorer prompt each, with a new
+    # budget of exploration calls (one no-op item when there is none)
+    - from: Explorer Collector
+      to: Retrieval Explorer Retry
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_explorer_retry
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 5
+
+    - from: Retrieval Explorer Retry
+      to: Explorer Retry Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Inventory and coverage -> SHARED prompt (a scenario still without evidence is saved as not verified)
+    - from: Explorer Retry Collector
+      to: Retrieval Shared Units
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_inventory
+
+    # SHARED checked against the requirements (and revised) before the feature guides are written from it
+    - from: Retrieval Shared Units
+      to: Retrieval Shared Check
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_shared_check
+
+    # One synthesis prompt per feature
+    - from: Retrieval Shared Check
+      to: Retrieval Synthesis
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_synthesis_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 5
+
+    - from: Retrieval Synthesis
+      to: Synthesis Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Check that every guide exists -> coherence prompt (SHARED section 4 + section 6 of every guide)
+    - from: Synthesis Collector
+      to: Retrieval Coherence Check
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_coherence
+
+    # Check the saved conflicts -> one review prompt per feature guide, plus SHARED when a conflict names it
+    - from: Retrieval Coherence Check
+      to: Retrieval Guide Review
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_review_list
+      dynamic:
+        type: map
+        split:
+          type: json_path
+          config:
+            json_path: items
+        config:
+          max_parallel: 5
+
+    - from: Retrieval Guide Review
+      to: Review Collector
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+
+    # Index, read-only guides, checksums
+    - from: Review Collector
+      to: Retrieval Done
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: retrieval_finalize
+
+    # Guides -> development phases. The first edge builds the guide packages and starts the coding phase; it stops
+    # the workflow when the retrieval left no guide. The others deliver one package to each development agent as a
+    # kept message, the same way the task reaches them (no trigger).
+    - from: Retrieval Done
+      to: Coding Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+        type: function
+        config:
+          name: guide_gate
+    - from: Retrieval Done
+      to: Programmer Coding
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_coding
+    - from: Retrieval Done
+      to: Programmer Code Complete
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_complete
+    - from: Retrieval Done
+      to: Code Reviewer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_review
+    - from: Retrieval Done
+      to: Programmer Code Review
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_fix
+    - from: Retrieval Done
+      to: Programmer Test Error Summary
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_review
+    - from: Retrieval Done
+      to: Programmer Test Modification
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_fix
+    - from: Retrieval Done
+      to: Software Test Engineer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      process:
+        type: function
+        config:
+          name: guide_for_index
+
+    # Development phases, as in ChatDev_v1.1.yaml
+    - from: Coding Phase Prompt for Assistant
+      to: Programmer Coding
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      process:
+    - from: Programmer Coding
+      to: Code Complete Phase for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      process:
+    - from: Programmer Code Complete
+      to: Code Complete All Phase Loop Counter
+      trigger: true
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      process:
+    - from: Code Complete All Phase Loop Counter
+      to: Code Complete Phase for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      process:
+    - from: Programmer Code Complete
+      to: Code Complete Phase for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      process:
+    - from: Code Complete All Phase Loop Counter
+      to: Code Review Comment Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Reviewer
+      to: Code Review Modification Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Reviewer
+      to: Programmer Code Review
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Code Review
+      to: Code Review Comment Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Code Review
+      to: Code Review Phase Loop Counter
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Review Phase Loop Counter
+      to: Code Review Comment Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Review Comment Phase Prompt for Assistant
+      to: Programmer Code Review
+      trigger: false
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: Test Error Summary Phase Prompt for Assistant
+      to: Programmer Test Error Summary
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: Test Error Summary Phase Prompt for Assistant
+      to: Programmer Test Modification
+      trigger: false
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: Programmer Test Error Summary
+      to: Programmer Test Modification
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Review Phase Loop Counter
+      to: Test Error Summary Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Test Error Summary
+      to: Test Modification Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Review Modification Phase Prompt for Assistant
+      to: Programmer Code Review
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Phase Loop Counter
+      to: Test Error Summary Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Test Modification
+      to: Software Test Engineer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Software Test Engineer
+      to: Test Modification Phase Loop Counter
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Software Test Engineer
+      to: Programmer Test Modification
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Modification Phase Loop Counter
+      to: Programmer Test Modification
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Modification Phase Loop Counter
+      to: PSEUDO
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Test Modification
+      to: PSEUDO
+      trigger: true
+      condition:
+        type: keyword
+        config:
+          any:
+            - <INFO>
+          none: []
+          regex: []
+          case_sensitive: true
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Software Test Engineer
+      to: PSEUDO
+      trigger: true
+      condition:
+        type: keyword
+        config:
+          any:
+            - <INFO>
+          none: []
+          regex: []
+          case_sensitive: true
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Programmer Coding
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Programmer Code Complete
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Code Reviewer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Programmer Code Review
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Programmer Test Error Summary
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Software Test Engineer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Programmer Test Modification
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Complete Phase for Assistant
+      to: Programmer Code Complete
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: Code Review Comment Phase Prompt for Assistant
+      to: Code Reviewer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: PSEUDO
+      to: Test Error Summary Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: PSEUDO
+      to: Test Phase Loop Counter
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Test Error Summary
+      to: Test Modification Phase Prompt for User
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Manual Phase Prompt for User
+      to: Chief Executive Officer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: Manual Phase Prompt for Assistant
+      to: Chief Product Officer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Chief Executive Officer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: USER
+      to: Chief Product Officer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: true
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Chief Product Officer
+      to: Chief Executive Officer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Manual Phase Loop Counter
+      to: FINAL
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: PSEUDO
+      to: Manual Phase Prompt for User
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: PSEUDO
+      to: Manual Phase Prompt for Assistant
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Code Reviewer
+      to: Test Error Summary Phase Prompt for Assistant
+      trigger: true
+      condition:
+        type: keyword
+        config:
+          any:
+            - <INFO> Finished
+          none: []
+          regex: []
+          case_sensitive: true
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Programmer Code Complete
+      to: Code Review Comment Phase Prompt for Assistant
+      trigger: true
+      condition:
+        type: keyword
+        config:
+          any:
+            - <INFO> FINISHED
+          none: []
+          regex: []
+          case_sensitive: true
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Chief Executive Officer
+      to: Manual Phase Loop Counter
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Chief Executive Officer
+      to: Chief Product Officer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Manual Phase Loop Counter
+      to: Chief Product Officer
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Modification Phase Prompt for Assistant
+      to: Programmer Test Modification
+      trigger: true
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Modification Phase Prompt for User
+      to: Software Test Engineer
+      trigger: false
+      condition: 'true'
+      carry_data: true
+      keep_message: false
+      clear_context: false
+      clear_kept_context: false
+      process:
+    - from: Test Error Summary Phase Prompt for Assistant
+      to: Software Test Engineer
+      trigger: false
+      condition: 'true'
+      carry_data: false
+      keep_message: false
+      clear_context: true
+      clear_kept_context: false
+      process:
+vars:
+  COMMON_PROMPT: ChatDev is a software company powered by multiple intelligent 
+    agents, such as chief executive officer, chief human resources officer, 
+    chief product officer, chief technology officer, etc, with a multi-agent 
+    organizational structure and the mission of \"changing the digital world 
+    through programming\".

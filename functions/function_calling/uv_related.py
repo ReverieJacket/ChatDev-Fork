@@ -2,6 +2,7 @@
 
 import os
 import re
+import signal
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Sequence
@@ -11,6 +12,42 @@ from utils.code_execution import require_unsafe_code_execution
 _SAFE_PACKAGE_RE = re.compile(r"^[A-Za-z0-9_.\-+=<>!\[\],@:/]+$")
 _DEFAULT_TIMEOUT = float(os.getenv("LIB_INSTALL_TIMEOUT", "120"))
 _OUTPUT_SNIPPET_LIMIT = 240
+# Max characters of stdout/stderr returned to the agent; longer output keeps the head and the tail.
+_OUTPUT_CHAR_LIMIT = int(os.getenv("UV_OUTPUT_CHAR_LIMIT", "20000"))
+
+
+def _limit_output(text: str | None) -> str:
+    """Keep the head and the tail of long command output so it cannot flood the agent context."""
+
+    if not text:
+        return ""
+    if len(text) <= _OUTPUT_CHAR_LIMIT:
+        return text
+    head = _OUTPUT_CHAR_LIMIT // 5
+    tail = _OUTPUT_CHAR_LIMIT - head
+    omitted = len(text) - head - tail
+    return f"{text[:head]}\n... [{omitted} characters omitted] ...\n{text[-tail:]}"
+
+
+def _kill_process_tree(process: subprocess.Popen) -> None:
+    """Kill the process and its children (e.g. a dev server started through uv run)."""
+
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+    except Exception:
+        pass
+    try:
+        process.kill()
+    except Exception:
+        pass
 
 
 def _trim_output_preview(stdout: str, stderr: str) -> str | None:
@@ -161,28 +198,47 @@ def _run_uv_command(
     require_unsafe_code_execution("uv command")
     timeout_value = _DEFAULT_TIMEOUT if timeout is None else timeout
     env_vars = None if env is None else {**os.environ, **env}
+    popen_kwargs: Dict[str, Any] = {}
+    if os.name != "nt":
+        popen_kwargs["start_new_session"] = True
     try:
-        completed = subprocess.run(
+        process = subprocess.Popen(
             cmd,
             cwd=str(workspace_root),
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=timeout_value,
-            check=False,
             env=env_vars,
+            **popen_kwargs,
         )
     except FileNotFoundError as exc:
         raise RuntimeError("uv command not found in PATH") from exc
-    except subprocess.TimeoutExpired as exc:
-        stdout_text = exc.stdout
-        if stdout_text is None:
-            stdout_text = getattr(exc, "output", "") or ""
-        stderr_text = exc.stderr or ""
+
+    timed_out = False
+    try:
+        stdout_text, stderr_text = process.communicate(timeout=timeout_value)
+    except subprocess.TimeoutExpired:
+        # subprocess.run() would kill only the direct child and then wait for the pipes, which on
+        # Windows never close while a grandchild (e.g. the dev server) keeps them open.
+        timed_out = True
+        _kill_process_tree(process)
+        try:
+            stdout_text, stderr_text = process.communicate(timeout=15)
+        except subprocess.TimeoutExpired:
+            stdout_text, stderr_text = "", ""
+    except BaseException:
+        # Like subprocess.run(): never leave the command running if the wait is interrupted.
+        _kill_process_tree(process)
+        raise
+
+    stdout_text = stdout_text or ""
+    stderr_text = stderr_text or ""
+    if timed_out:
         message = _build_timeout_message(step, timeout_value, stdout_text, stderr_text)
         return {
             "command": cmd,
-            "stdout": stdout_text,
-            "stderr": stderr_text,
+            "stdout": _limit_output(stdout_text),
+            "stderr": _limit_output(stderr_text),
             "returncode": None,
             "step": step,
             "timed_out": True,
@@ -192,9 +248,9 @@ def _run_uv_command(
 
     return {
         "command": cmd,
-        "stdout": completed.stdout or "",
-        "stderr": completed.stderr or "",
-        "returncode": completed.returncode,
+        "stdout": _limit_output(stdout_text),
+        "stderr": _limit_output(stderr_text),
+        "returncode": process.returncode,
         # "cwd": str(workspace_root),
         "step": step,
     }

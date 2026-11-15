@@ -145,7 +145,7 @@ def save_concepts(entities: Annotated[List[Dict[str, Any]], ParamMeta(descriptio
     return core.run_logged("save_concepts", _context, core.save_concepts, entities=entities)
 
 
-def save_conflicts(conflicts: Annotated[List[Dict[str, Any]], ParamMeta(description="One object per conflict: {\"features\": [\"RFxx\", ...], \"entity\": \"<glossary identifier or rule>\", \"conflict\": \"...\", \"resolution\": \"...\"}; an empty list if there is none")],
+def save_conflicts(conflicts: Annotated[List[Dict[str, Any]], ParamMeta(description="One object per conflict: {\"features\": [\"SHARED\" or \"RFxx\", ...] (the guides to change), \"entity\": \"<glossary identifier or rule>\", \"conflict\": \"...\", \"resolution\": \"...\"}; an empty list if there is none")],
                    _context: Dict[str, Any] | None = None, **_ignored) -> str:
     """Save the conflicts found between the implementation steps of the guides, each with the resolution to apply."""
     return core.run_logged("save_conflicts", _context, core.save_conflicts, conflicts=conflicts)

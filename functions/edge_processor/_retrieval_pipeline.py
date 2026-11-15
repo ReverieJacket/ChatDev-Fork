@@ -49,8 +49,19 @@ class Paths:
         p.parent.mkdir(parents=True, exist_ok=True)
         return p
 
+    def selection(self):
+        """The reference chosen by the candidate step (D): candidate/selection.json, with url, commit and backend_root."""
+        if not hasattr(self, "_selection"):
+            p = self.root / "candidate" / "selection.json"
+            sel = load_json(p)
+            missing = [k for k in ("url", "commit", "backend_root") if not (sel or {}).get(k)]
+            if missing:
+                raise RuntimeError(f"{p} is missing or lacks {', '.join(missing)}; the candidate step (D) must run first")
+            self._selection = sel
+        return self._selection
+
     def backend(self):
-        return self.repo / self.vars.get("REF_BACKEND_ROOT", "")
+        return self.repo / self.selection()["backend_root"]
 
 
 def load_json(p, default=None):
@@ -331,11 +342,16 @@ def inventory(P):
                 if mk == "[covered]":
                     covered.update(ids)
             if marks and all(m == "[covered]" for m in marks):
-                cov["scenarios"][sid] = "covered"
+                label = "covered"
             elif not marks or all(m == "[not covered]" for m in marks):
-                cov["scenarios"][sid] = "not covered"
+                label = "not covered"
             else:
-                cov["scenarios"][sid] = "partial"
+                label = "partial"
+            # RFxx.0 (rules of the description) feeds the inventory, but section 1 lists only the scenarios
+            if sid.endswith(".0"):
+                cov.setdefault("description", {})[sid] = label
+            else:
+                cov["scenarios"][sid] = label
         inv["features"][f["id"]] = {"components": sorted(comps), "covered": sorted(covered), "rule": sorted(rule & covered)}
         _check_contains(P, f, cov)
         if P.w("no_coverage", f"{f['id']}.flag").exists():

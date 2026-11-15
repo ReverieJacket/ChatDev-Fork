@@ -8,6 +8,7 @@ error it appends the reason to candidate/errors.log and returns None, which drop
 """
 import functools
 import json
+import re
 import traceback
 
 from functions.edge_processor import _candidate_core as core
@@ -45,13 +46,27 @@ def _require(cond, msg):
 
 
 # Step 0 — edge USER -> Candidate Features
+def _requirements_only(task):
+    """The task up to the end of its last ```gherkin block. Whatever comes after the last block (for example API
+    conventions) is not a functional requirement: the retrieval does not use it; the development agents still receive
+    the whole task from USER."""
+    end = -1
+    for m in re.finditer(r"```gherkin\n.*?```", task, re.S):
+        end = m.end()
+    return task[:end].rstrip() if end > 0 else task.strip()
+
+
 @_guarded
 def candidate_prepare(P, data):
     """Saves the task (requirements) and returns the A1 prompt with the requirements."""
     _, feats = parse_requirements(data)
     _require(feats, "no ```gherkin block with 'Feature: RFxx - title' found in the task")
-    core.write(P.c("requirements.md"), data)
-    return _prompt(P, "features", core.A1_PROMPT + "\n\n# Requirements\n\n" + data)
+    reqs = _requirements_only(data)
+    left_out = len(data.strip()) - len(reqs)
+    core.progress(f"A: requirements saved: {len(feats)} feature(s), {len(reqs)} chars"
+                  + (f"; {left_out} chars after the last gherkin block are left out of the retrieval" if left_out > 0 else ""))
+    core.write(P.c("requirements.md"), reqs)
+    return _prompt(P, "features", core.A1_PROMPT + "\n\n# Requirements\n\n" + reqs)
 
 
 # Edge Candidate Features -> Candidate Keywords
@@ -120,7 +135,11 @@ def candidate_select(P, data):
     missing = [m["repo"] for m in mapped if not P.c("mapping", f"{core.slug(m['repo'])}.json").exists()]
     _require(not missing, "Candidate Mapping did not save the mapping (tool save_mapping) for: " + ", ".join(missing))
     coverage = core.c4_coverage(P, mapped)
+    for repo, c in sorted(coverage.items(), key=lambda kv: -kv[1]["weighted_total"]):
+        core.progress(f"C4: weighted coverage of {repo}: {c['weighted_total']} of {c['max']} "
+                      f"({c['concepts_covered']} of {c['concepts']} concepts)")
     sel = core.d_select(P, mapped, coverage)
+    core.progress(f"D: selected {sel['repo']} @ {sel['commit'][:7]} (decided by {sel['decided_by']})")
     lines = [f"D done: candidate/selection.json ({sel['repo']} @ {sel['commit'][:7]}, {sel['backend_root']}); "
              f"decided by {sel['decided_by']}"]
     lines += [f"- {r}: weighted coverage {c['weighted_total']} of {c['max']}" for r, c in coverage.items()]

@@ -8,7 +8,7 @@
 # Retry: the default retry messages plus an empty response from the API (no choices), which the provider cannot read;
 # up to 7 attempts with a random exponential wait of 5 to 60 s, so that a provider outage of a few minutes is outlived.
 # call_deadline: wall-clock limit of each model call, in seconds (not sent to the API); past it the call is retried.
-# max_parallel: map instances in parallel (5 for explorer and synthesis, 3 for the others); the scenarios of one
+# max_parallel: map instances in parallel (5 for explorer, synthesis and review, 3 for the others); the scenarios of one
 # feature still run one at a time (retrieval tools).
 version: 0.4.0
 vars:
@@ -667,7 +667,7 @@ graph:
                               type: array
                               items:
                                 type: string
-                              description: Feature ids whose guides must change
+                              description: The guides that must change, "SHARED" or feature ids
                             entity:
                               type: string
                               description: Glossary identifier or rule
@@ -684,16 +684,16 @@ graph:
                     required:
                     - conflicts
 
-    - id: Retrieval Guide Revision
+    - id: Retrieval Guide Review
       type: agent
-      description: Rewrites a feature guide to resolve its conflicts (one instance per guide with conflicts).
+      description: Reviews each guide (its conflicts, and the guide against its scenarios) and revises it when needed; one instance per feature guide, plus SHARED when a conflict names it.
       context_window: 0
       config:
         provider: openai
         base_url: ${BASE_URL}
         api_key: ${API_KEY}
         name: ${MODEL_NAME}
-        role: You are a Guide Reviser. Follow the instructions in the message.
+        role: You are a Guide Reviewer. Follow the instructions in the message.
         params:
           call_deadline: 420
           temperature: 0.7
@@ -751,9 +751,9 @@ graph:
                     - item
                     - content
 
-    - id: Revision Collector
+    - id: Review Collector
       type: passthrough
-      description: Waits for every revision; forwards one signal.
+      description: Waits for every review; forwards one signal.
       context_window: 0
       config: {}
 
@@ -942,9 +942,9 @@ graph:
         config:
           name: retrieval_coherence
 
-    # Check the saved conflicts -> one revision prompt per guide with conflicts (one no-op item when there is none)
+    # Check the saved conflicts -> one review prompt per feature guide, plus SHARED when a conflict names it
     - from: Retrieval Coherence Check
-      to: Retrieval Guide Revision
+      to: Retrieval Guide Review
       trigger: true
       condition: 'true'
       carry_data: true
@@ -952,7 +952,7 @@ graph:
       process:
         type: function
         config:
-          name: retrieval_revision_list
+          name: retrieval_review_list
       dynamic:
         type: map
         split:
@@ -960,17 +960,17 @@ graph:
           config:
             json_path: items
         config:
-          max_parallel: 3
+          max_parallel: 5
 
-    - from: Retrieval Guide Revision
-      to: Revision Collector
+    - from: Retrieval Guide Review
+      to: Review Collector
       trigger: true
       condition: 'true'
       carry_data: true
       keep_message: false
 
     # Index, read-only guides, checksums
-    - from: Revision Collector
+    - from: Review Collector
       to: Retrieval Done
       trigger: true
       condition: 'true'

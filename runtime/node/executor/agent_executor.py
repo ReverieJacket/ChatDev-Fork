@@ -10,6 +10,7 @@ Responsible for running agent nodes, including
 import asyncio
 import base64
 import json
+import re
 import traceback
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
@@ -362,13 +363,20 @@ class AgentNodeExecutor(NodeExecutor):
         retry_policy = self._resolve_retry_policy(node, agent_config)
 
         def _call_provider() -> ModelResponse:
-            return provider.call_model(
-                client,
-                conversation=conversation,
-                timeline=timeline,
-                tool_specs=tool_specs or None,
-                **call_options,
-            )
+            while True:
+                try:
+                    return provider.call_model(
+                        client,
+                        conversation=conversation,
+                        timeline=timeline,
+                        tool_specs=tool_specs or None,
+                        **call_options,
+                    )
+                except Exception as exc:
+                    # A full context is not fixed by repeating the call: shrink the guide message, when there is one.
+                    if self._is_context_overflow(exc) and self._reduce_guide_package(conversation, timeline, node):
+                        continue
+                    raise
 
         last_input = ''.join(msg.text_content() for msg in conversation) if conversation else ""
         self._record_model_call(node, last_input, None, CallStage.BEFORE)
@@ -589,9 +597,12 @@ class AgentNodeExecutor(NodeExecutor):
 
             if iteration >= loop_limit:
                 self.log_manager.warning(
-                    f"[Node: {node.id}] Tool call limit {loop_limit} reached, returning last assistant response"
+                    f"[Node: {node.id}] Tool call limit {loop_limit} reached, returning activity record"
                 )
-                return self._finalize_tool_trace(assistant_message, trace_messages, False, node.id)
+                interrupted_message = self._build_tool_limit_message(
+                    assistant_message, trace_messages, loop_limit
+                )
+                return self._finalize_tool_trace(interrupted_message, trace_messages, False, node.id)
 
             iteration += 1
 
@@ -604,6 +615,35 @@ class AgentNodeExecutor(NodeExecutor):
             conversation.extend(tool_call_messages)
             timeline.extend(tool_events)
             trace_messages.extend(self._clone_with_source(msg, node.id) for msg in tool_call_messages)
+
+            remaining_rounds = loop_limit - iteration
+            # The retrieval nodes finish by calling a save tool and their own tools already report the exploration
+            # limit, so they get no countdown (it asks for a plain-text answer). The rule goes by the node id: a
+            # retrieval node renamed in the YAML would receive the countdown again.
+            countdown = not node.id.startswith(self._TOOL_LIMIT_NO_COUNTDOWN_PREFIXES)
+            if remaining_rounds <= self._TOOL_LIMIT_NOTICE_ROUNDS and (countdown or remaining_rounds <= 0):
+                notice = self._build_tool_limit_notice(remaining_rounds, node.id)
+                conversation.append(notice)
+                timeline.append(notice)
+                trace_messages.append(notice)
+                if remaining_rounds == self._TOOL_LIMIT_NOTICE_ROUNDS or remaining_rounds <= 0:
+                    self.log_manager.info(
+                        f"[Node: {node.id}] Tool call limit notice sent ({max(remaining_rounds, 0)} rounds left)"
+                    )
+
+            if remaining_rounds <= 0:
+                return self._request_final_answer_without_tools(
+                    node,
+                    provider,
+                    client,
+                    conversation,
+                    timeline,
+                    call_options,
+                    tool_specs,
+                    assistant_message,
+                    trace_messages,
+                    loop_limit,
+                )
 
             follow_up_response = self._invoke_provider(
                 provider,
@@ -1062,6 +1102,271 @@ class AgentNodeExecutor(NodeExecutor):
                 return {}
             return parsed if isinstance(parsed, dict) else {}
         return {}
+
+    _TOOL_LIMIT_NOTICE_ROUNDS = 15
+    _TOOL_LIMIT_NO_COUNTDOWN_PREFIXES = ("Retrieval", "Candidate")
+    _TOOL_LIMIT_RECORD_MAX_ITEMS = 40
+    _TOOL_LIMIT_RECORD_MAX_NOTES = 5
+    _TOOL_LIMIT_RECORD_NOTE_CHARS = 800
+    _TOOL_LIMIT_RECORD_RESULT_CHARS = 1500
+    _TOOL_READ_NAMES = ("read_file_segment", "read_text_file_snippet", "load_file")
+    _TOOL_WRITE_NAMES = {
+        "apply_text_edits": "edited",
+        "save_file": "saved",
+        "delete_path": "deleted",
+        "rename_path": "renamed",
+        "move_path": "moved",
+        "copy_path": "copied",
+        "create_folder": "created",
+    }
+
+    def _build_tool_limit_notice(self, remaining_rounds: int, node_id: str) -> Message:
+        """Countdown message telling the agent how many tool rounds are left in this turn."""
+        prefix = "[Notice from the workflow runtime, not from the user] "
+        if remaining_rounds <= 0:
+            content = prefix + (
+                "No tool-call rounds are left in this turn and tools are now turned off. "
+                "Write your final answer now as plain text, in the format your task asks for. "
+                "If the work is not finished, say what you completed, what you changed and what "
+                "is still pending. Do not call a tool."
+            )
+        elif remaining_rounds == self._TOOL_LIMIT_NOTICE_ROUNDS:
+            content = prefix + (
+                f"You have {remaining_rounds} tool-call rounds left in this turn. "
+                f"Use these next {remaining_rounds} rounds to wrap things up: finish the change you are "
+                "making, leave the files in a consistent state, and then write your final answer as "
+                "plain text without calling a tool. You will see a countdown after each round; when it "
+                "reaches zero, tools are turned off and you must write the final answer."
+            )
+        elif remaining_rounds == 1:
+            content = prefix + (
+                "1 tool-call round left in this turn. After it, tools are turned off and you must "
+                "write your final answer."
+            )
+        else:
+            content = prefix + (
+                f"{remaining_rounds} tool-call rounds left in this turn. Wrap things up, then write "
+                "your final answer as plain text without calling a tool."
+            )
+        return Message(
+            role=MessageRole.USER,
+            content=content,
+            metadata={"source": node_id, "tool_limit_notice": True, "remaining_rounds": remaining_rounds},
+        )
+
+    def _request_final_answer_without_tools(
+        self,
+        node: Node,
+        provider: ModelProvider,
+        client: Any,
+        conversation: List[Message],
+        timeline: List[Any],
+        call_options: Dict[str, Any],
+        tool_specs: List[ToolSpec],
+        last_assistant_message: Message,
+        trace_messages: List[Message],
+        loop_limit: int,
+    ) -> Message:
+        """Ask for the final answer with tools turned off; fall back to the activity record."""
+        # No tools are declared in this call, so the model can only answer in text. Declaring the
+        # tools with tool_choice="none" is not supported by every provider behind the router.
+        try:
+            response = self._invoke_provider(
+                provider,
+                client,
+                conversation,
+                timeline,
+                call_options,
+                None,
+                node,
+            )
+        except Exception as exc:
+            self._ensure_not_cancelled()
+            self.log_manager.warning(
+                f"[Node: {node.id}] Tool call limit {loop_limit} reached, final answer request failed "
+                f"({exc.__class__.__name__}), returning activity record"
+            )
+            # No unexecuted assistant message exists here, so add a placeholder for the record builder.
+            placeholder = Message(role=MessageRole.ASSISTANT, content="", metadata=dict(last_assistant_message.metadata))
+            record = self._build_tool_limit_message(placeholder, trace_messages + [placeholder], loop_limit)
+            return self._finalize_tool_trace(record, trace_messages, False, node.id)
+
+        final_message = response.message
+        cloned_final = self._clone_with_source(final_message, node.id)
+        conversation.append(cloned_final)
+        trace_messages.append(cloned_final)
+
+        if final_message.tool_calls or not final_message.text_content().strip():
+            self.log_manager.warning(
+                f"[Node: {node.id}] Tool call limit {loop_limit} reached, no usable final answer, "
+                "returning activity record"
+            )
+            record = self._build_tool_limit_message(final_message, trace_messages, loop_limit)
+            return self._finalize_tool_trace(record, trace_messages, False, node.id)
+
+        self.log_manager.warning(
+            f"[Node: {node.id}] Tool call limit {loop_limit} reached, final answer obtained with tools off"
+        )
+        return self._finalize_tool_trace(final_message, trace_messages, True, node.id)
+
+    def _build_tool_limit_message(
+        self,
+        assistant_message: Message,
+        trace_messages: List[Message],
+        loop_limit: int,
+    ) -> Message:
+        """Replace the unfinished assistant response with a record of what the turn did."""
+        executed = [msg for msg in trace_messages if msg.role is MessageRole.ASSISTANT][:-1]
+
+        files_read: List[str] = []
+        files_changed: Dict[str, List[str]] = {}
+        commands: List[str] = []
+        notes: List[str] = []
+
+        last_text = assistant_message.text_content().strip()
+        for message in executed:
+            text = message.text_content().strip()
+            if text:
+                notes.append(text)
+            for tool_call in message.tool_calls:
+                name = tool_call.function_name
+                arguments = self._parse_tool_call_arguments(tool_call.arguments)
+                path = arguments.get("path") or arguments.get("src") or arguments.get("source")
+                if name in self._TOOL_READ_NAMES and isinstance(path, str):
+                    if path not in files_read:
+                        files_read.append(path)
+                elif name in self._TOOL_WRITE_NAMES and isinstance(path, str):
+                    files_changed.setdefault(path, []).append(self._TOOL_WRITE_NAMES[name])
+                elif name == "uv_run":
+                    target = arguments.get("script") or arguments.get("module") or ""
+                    run_args = arguments.get("args") or []
+                    rendered_args = " ".join(str(item) for item in run_args) if isinstance(run_args, list) else ""
+                    commands.append(f"{target} {rendered_args}".strip()[:300])
+        if last_text:
+            notes.append(last_text)
+
+        last_tool_message = next(
+            (msg for msg in reversed(trace_messages) if msg.role is MessageRole.TOOL), None
+        )
+
+        max_items = self._TOOL_LIMIT_RECORD_MAX_ITEMS
+        lines: List[str] = [
+            f"[TURN INTERRUPTED] This agent reached the limit of {loop_limit} tool-call rounds before "
+            "writing its final answer, so no final answer was produced. The record below was generated "
+            "automatically by the workflow runtime from the tool calls of this turn; it is not the "
+            "agent's conclusion.",
+            "",
+        ]
+
+        if files_changed:
+            lines.append(f"Files changed in this turn ({len(files_changed)}):")
+            for path, actions in list(files_changed.items())[:max_items]:
+                summary = ", ".join(
+                    f"{action} x{actions.count(action)}" if actions.count(action) > 1 else action
+                    for action in dict.fromkeys(actions)
+                )
+                lines.append(f"- {path} ({summary})")
+        else:
+            lines.append("Files changed in this turn: none.")
+
+        lines.append("")
+        if files_read:
+            shown = files_read[:max_items]
+            suffix = f" (+{len(files_read) - len(shown)} more)" if len(files_read) > len(shown) else ""
+            lines.append(f"Files read in this turn ({len(files_read)}): " + ", ".join(shown) + suffix)
+        else:
+            lines.append("Files read in this turn: none.")
+
+        if commands:
+            lines.append("")
+            lines.append(f"Commands run in this turn ({len(commands)}), most recent last:")
+            lines.extend(f"- {command}" for command in commands[-10:])
+
+        if last_tool_message is not None:
+            result_text = last_tool_message.text_content().strip()
+            limit = self._TOOL_LIMIT_RECORD_RESULT_CHARS
+            if len(result_text) > limit:
+                result_text = result_text[:limit] + " ...[truncated]"
+            lines.append("")
+            lines.append("Result of the last tool call:")
+            lines.append(result_text or "(empty)")
+
+        if notes:
+            lines.append("")
+            lines.append("Text written by the agent during the turn, most recent last:")
+            for note in notes[-self._TOOL_LIMIT_RECORD_MAX_NOTES:]:
+                limit = self._TOOL_LIMIT_RECORD_NOTE_CHARS
+                trimmed = note if len(note) <= limit else note[:limit] + " ...[truncated]"
+                lines.append(f"- {trimmed}")
+
+        # The interrupted turn must not look like a completion signal to keyword edges.
+        content = "\n".join(lines).replace("<INFO>", "(INFO)")
+
+        metadata = dict(assistant_message.metadata)
+        metadata["tool_limit_reached"] = True
+        return Message(
+            role=MessageRole.ASSISTANT,
+            content=content,
+            name=assistant_message.name,
+            metadata=metadata,
+        )
+
+    _GUIDE_PACKAGE_MARKER = re.compile(r"\A<<IMPLEMENTATION GUIDES package=(\w+) level=(\d+)>>")
+
+    @staticmethod
+    def _is_context_overflow(exc: Exception) -> bool:
+        """True when the provider refused the call because prompt plus reserved output exceed the context window."""
+        text = str(exc).lower()
+        if "context" not in text and "token" not in text:
+            return False
+        return any(
+            key in text
+            for key in ("maximum context length", "context_length", "context window", "exceed", "too long", "too many")
+        )
+
+    def _reduce_guide_package(self, conversation: List[Message], timeline: List[Any], node: Node) -> bool:
+        """Replace the implementation-guide message of this turn with its next reduced level.
+
+        The levels are files written by functions/edge_processor/guide_steps.py to
+        <session>/retrieval/delivery/<package>_<level>.md. Returns False when the turn carries no guide message or
+        no further level exists, so the caller keeps the original error.
+        """
+        graph_directory = self.context.global_state.get("graph_directory") if self.context.global_state else None
+        if not graph_directory:
+            return False
+        delivery_dir = Path(graph_directory) / "retrieval" / "delivery"
+
+        replacement: str | None = None
+        package = ""
+        level = -1
+        reduced = False
+        seen: set[int] = set()
+        for message in list(conversation) + [item for item in timeline if isinstance(item, Message)]:
+            if id(message) in seen or not isinstance(message.content, str):
+                continue
+            seen.add(id(message))
+            match = self._GUIDE_PACKAGE_MARKER.match(message.content)
+            if not match:
+                continue
+            if replacement is None:
+                package, level = match.group(1), int(match.group(2))
+                next_file = delivery_dir / f"{package}_{level + 1}.md"
+                if not next_file.is_file():
+                    return False
+                try:
+                    replacement = next_file.read_text(encoding="utf-8")
+                except OSError:
+                    return False
+            if match.group(1) == package and int(match.group(2)) == level:
+                message.content = replacement
+                reduced = True
+
+        if reduced:
+            self.log_manager.warning(
+                f"[Node: {node.id}] Context limit reached, implementation guides reduced "
+                f"(package {package}, level {level} -> {level + 1})"
+            )
+        return reduced
 
     def _get_tool_loop_limit(self, node: Node) -> int:
         default_limit = 50

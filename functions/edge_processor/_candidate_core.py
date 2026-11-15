@@ -355,6 +355,8 @@ def b1_queries(intent, log):
                 skipped.append({"topic": t, "keyword": kw, "reason": "too long"}); continue
             queries.append({"topic": t, "keyword": kw, "q": q})
     log["b1"] = {"queries": len(queries), "skipped_pairs": skipped}
+    progress("A: keywords: " + ", ".join(intent["keywords"]))
+    progress("A: topics: " + ", ".join(intent["category_topics"]))
     progress(f"B1: {len(queries)} queries ({len(skipped)} pairs skipped)")
     return queries
 
@@ -364,10 +366,14 @@ def b2_search_and_filter(gh, queries, log):
     list of each query, so filtering before the stack check does not change the result."""
     repos, results = {}, []
     for n, qd in enumerate(queries, 1):
-        progress(f"B2: query {n} of {len(queries)}")
         r = gh.get("/search/repositories", {"q": qd["q"], "sort": "stars", "order": "desc", "per_page": 10}, kind="search")
         d = r.json() if r.status_code == 200 else {}
         items = d.get("items", [])
+        top = items[:math.ceil(len(items) / 4)] if items else []
+        shown = ", ".join(f"{i['full_name']} ({i['stargazers_count']} stars)" for i in top) or "none"
+        status = "" if r.status_code == 200 else f" (HTTP {r.status_code})"
+        progress(f"B2: query {n} of {len(queries)} [{qd['topic']} + {qd['keyword']}]{status} {len(items)} results; "
+                 f"top quartile: {shown}")
         results.append({**qd, "status": r.status_code, "total_count": d.get("total_count"),
                         "returned": [i["full_name"] for i in items]})
         for i in items:
@@ -388,6 +394,16 @@ def b2_search_and_filter(gh, queries, log):
                            "stars": e["item"]["stargazers_count"]} for f, e in repos.items()},
                  "passed_filter": sorted(passed)}
     progress(f"B2: {len(repos)} repositories found, {len(passed)} passed Q >= {Q_MIN}")
+    order = sorted(passed, key=lambda f: (-passed[f]["q_top_quartile"], -passed[f]["item"]["stargazers_count"]))
+    for f in order:
+        e = passed[f]
+        progress(f"B2: passed: {f} (Q={e['q_top_quartile']} of {e['queries_total']} queries, "
+                 f"{e['item']['stargazers_count']} stars)")
+    near = sorted((f for f in repos if q_top.get(f, 0) == Q_MIN - 1),
+                  key=lambda f: -repos[f]["item"]["stargazers_count"])
+    if near:
+        more = f" (+{len(near) - 15} more)" if len(near) > 15 else ""
+        progress(f"B2: near misses (Q={Q_MIN - 1}): " + ", ".join(near[:15]) + more)
     return passed
 
 
@@ -398,7 +414,9 @@ def b3_verify_and_rank(gh, passed, log):
         i = e["item"]
         ok, res = verify_stack(gh, full, i["default_branch"])
         if not ok:
-            eliminated[full] = res; continue
+            eliminated[full] = res
+            progress(f"B3: eliminated {full}: {res.get('reason', 'stack check failed')}")
+            continue
         rows.append({"repo": full, "url": i["html_url"],
                      "metadata": {"description": i.get("description"), "topics": i.get("topics", []),
                                   "stars": i["stargazers_count"], "forks": i["forks_count"],
@@ -413,6 +431,11 @@ def b3_verify_and_rank(gh, passed, log):
         r["rank_b3"] = n
     log["b3"] = {"verified": len(passed), "approved": len(rows), "eliminated": eliminated, "api_calls": dict(gh.calls)}
     progress(f"B3: {len(rows)} candidate(s): " + ", ".join(r["repo"] for r in rows))
+    for r in rows:
+        progress(f"B3: rank {r['rank_b3']}: {r['repo']} ({r['metadata']['stars']} stars, Q={r['q_top_quartile']} of "
+                 f"{r['queries_total']} queries)")
+    if rows:
+        progress(f"B3: going to mapping (top {TOP_MAPPED}): " + ", ".join(r["repo"] for r in rows[:TOP_MAPPED]))
     return rows
 
 
@@ -458,7 +481,7 @@ def check_migrations(root, out):
             if not fn.endswith(".py") or fn == "__init__.py":
                 continue
             try:
-                tree = ast.parse(open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read())
+                tree = ast.parse(open(os.path.join(dp, fn), encoding="utf-8-sig", errors="replace").read())
             except SyntaxError:
                 continue
             for n in sorted((n for n in ast.walk(tree) if isinstance(n, ast.Call)), key=lambda n: (n.lineno, n.col_offset)):

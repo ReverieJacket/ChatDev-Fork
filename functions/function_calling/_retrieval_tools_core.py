@@ -8,6 +8,7 @@ Paths come from the ChatDev context (graph_directory, vars):
 - checks of save_evidence and save_guide.
 """
 import datetime
+import io
 import json
 import os
 import re
@@ -17,7 +18,7 @@ import time
 from functions.edge_processor._retrieval_pipeline import Paths, dump_json, feature_of, load_json, read, write
 from functions.edge_processor._retrieval_prompts import EVIDENCE_PARTS, ID_RE, parse_requirements, reference_names, section
 
-CAP = 20
+CAP = 30
 L = 8000
 MAX_REFUSALS = 3
 MARKERS = ("[covered]", "[partial]", "[not covered]", "[not verified]")
@@ -27,6 +28,12 @@ SECTION_TITLES = ["Feature objective and coverage", "Libraries and their roles",
 
 def ntok(s):
     return len(s) // 4
+
+
+def _lines(text):
+    """Lines split only at "\n", as Python counts them (str.splitlines also splits at \x0c, \x1c-\x1e, \x85, \u2028
+    and \u2029, which would shift the line numbers against the map)."""
+    return io.StringIO(text, newline="\n").readlines()
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -57,10 +64,10 @@ class Session:
 
     # files of the clone
     def src(self, path):
-        return open(os.path.join(self.root, path), encoding="utf-8", errors="replace").read()
+        return open(os.path.join(self.root, path), encoding="utf-8-sig", errors="replace").read()
 
     def numbered(self, path, a=1, b=10 ** 9):
-        return "".join(f"{i:>5} {l}" for i, l in enumerate(self.src(path).splitlines(True)[a - 1:b], a))
+        return "".join(f"{i:>5} {l}" for i, l in enumerate(_lines(self.src(path))[a - 1:b], a))
 
     def norm(self, p):
         p = p.replace("\\", "/")
@@ -96,7 +103,7 @@ def search_keyword_include_code(s, keyword_or_code, query_intent=None):
     if query_intent:
         blocks.append(f"# Search intent: {query_intent}\n# Keywords: {keyword_or_code}\n")
     for path in [m["path"] for m in s.T["modules"].values()] + [o["path"] for o in s.T["other_files"]]:
-        hits = [f">>> {i}: {l.strip()}" for i, l in enumerate(s.src(path).splitlines(), 1) if q in l.lower()][:50]
+        hits = [f">>> {i}: {l.strip()}" for i, l in enumerate(_lines(s.src(path)), 1) if q in l.lower()][:50]
         if hits:
             blocks.append(f"## {path}\n" + "\n".join(hits)); counts.append((path, len(hits)))
     res = "\n".join(blocks)
@@ -595,6 +602,8 @@ def _norm_status(x):
 
 
 def _step_texts(sc):
+    if sc.get("rules"):          # RFxx.0: the rules of the feature description
+        return list(sc["rules"])
     return [ln.strip() for ln in sc["text"].splitlines()[1:] if STEP_LINE.match(ln)]
 
 
@@ -726,6 +735,7 @@ def _render_evidence(rows, components, flow, differences, not_verified):
 
 
 DIFF_KINDS = ("[requirement only]", "[reference only]", "[pitfall]")
+DIFF_MARKUP = "*_ \"'`\u201c\u201d\u2018\u2019"   # emphasis and quotes the model may put around the kind
 DIFF_NONE = re.compile(r"^\(?\s*(none|no differences?( found)?|nothing)\s*\)?\s*\.?$", re.I)   # a bullet saying there is none
 
 
@@ -735,7 +745,7 @@ def _check_differences(differences):
     bad = []
     for ln in (differences or "").splitlines():
         m = re.match(r"^[-*]\s+(.*)", ln)          # top-level bullets only (no indentation)
-        if m and not m.group(1).lstrip("*_ ").lower().startswith(DIFF_KINDS) and not DIFF_NONE.match(m.group(1).strip("*_ ")):
+        if m and not m.group(1).lstrip(DIFF_MARKUP).lower().startswith(DIFF_KINDS) and not DIFF_NONE.match(m.group(1).strip(DIFF_MARKUP)):
             bad.append(m.group(1)[:80])
     if bad:
         return ["each bullet of \"differences\" must start with [requirement only], [reference only] or [pitfall]; "
@@ -743,7 +753,16 @@ def _check_differences(differences):
     return []
 
 
+def _markdown(x):
+    """A markdown field sent as a list (or as a JSON array in a string) becomes one bullet per item."""
+    items = x if isinstance(x, list) else (as_list(x) if isinstance(x, str) and x.lstrip().startswith("[") else None)
+    if items is None:
+        return x if isinstance(x, str) else ("" if x is None else str(x))
+    return "\n".join("- " + re.sub(r"^\s*[-*]\s+", "", str(i).strip()) for i in items if str(i).strip())
+
+
 def save_evidence(ctx, scenario, traceability, components="", flow="", differences="", not_verified=""):
+    components, flow, differences, not_verified = (_markdown(v) for v in (components, flow, differences, not_verified))
     s = Session(ctx); P = s.P
     feat = feature_of(scenario)
     flagged = no_coverage_flag(P, feat)
@@ -754,7 +773,9 @@ def save_evidence(ctx, scenario, traceability, components="", flow="", differenc
         c["evidence_refusals"] += 1; save_counter(P, scenario, c)
         return "REFUSED (attempt %d of %d). Fix and call save_evidence again:\n- " % (c["evidence_refusals"], MAX_REFUSALS) + "\n- ".join(errs)
     d = P.w("evidence", "x").parent
-    first = not any(f.startswith(feat + ".") for f in os.listdir(d)) if d.is_dir() else True
+    # the no-coverage confirmation looks at the first scenario of the feature, not at the rules of its description
+    others = [f for f in os.listdir(d) if f.startswith(feat + ".") and f != f"{feat}.0.md"] if d.is_dir() else []
+    first = not scenario.endswith(".0") and not others
     text = _render_evidence(rows, components, flow, differences, not_verified)
     if errs:
         text = "<!-- OUT OF STANDARD: " + "; ".join(errs)[:500] + " -->\n" + text
@@ -923,6 +944,8 @@ def _trace_check(P, item, trace, comps, covered, text, s45, shared_units, shared
         seen.add(cid)
         su = str(t.get("shared_unit") or "").strip()
         unit, dropped = str(t.get("unit") or "").strip(), str(t.get("dropped") or "").strip()
+        if item == "SHARED" and su and not unit:   # in SHARED, its own units are units of this guide
+            unit, su = su, ""
         if not unit and not dropped and not su:
             errs.append(f"trace: '{cid}' needs a \"shared_unit\", a \"unit\" or a \"dropped\" reason"); continue
         if cid in covered and not (unit or su):
@@ -1006,13 +1029,27 @@ def _check_guide(s, item, text, trace, names):
     return list(dict.fromkeys(errs + e2)), tr
 
 
+GUIDE_PHASES = ("shared", "check", "synthesis", "review")
+
+
+def set_guide_phase(P, phase):
+    """Written by the edge that opens a step writing guides (the steps run one after the other)."""
+    dump_json(P.w("guide_phase.json"), {"phase": phase})
+
+
+def guide_phase(P):
+    ph = load_json(P.w("guide_phase.json"), {}).get("phase")
+    return ph if ph in GUIDE_PHASES else "synthesis"
+
+
 def save_guide(ctx, item, content, trace=None):
     s = Session(ctx); P = s.P
     revising = P.g(f"{item}.md").exists()
     saved = load_json(P.w("trace", f"{item}.json"), {})
     if trace is None and revising:
         trace = saved.get("trace", [])
-    key = item + (":revision" if revising else "")
+    phase = guide_phase(P)
+    key = item if phase in ("shared", "synthesis") else f"{item}:{phase}"
     names = reference_names(str(P.work), str(P.map))
     content = neutralize_reference_phrases(content or "")
     errs, tr = _check_guide(s, item, content, trace, names)
@@ -1036,6 +1073,9 @@ def save_guide(ctx, item, content, trace=None):
     if errs:
         _log_out_of_standard(P, f"guide {item}" + (" (revision)" if revising else ""), errs)
     write(P.g(f"{item}.md"), text)
+    with _IO:
+        saves = load_json(P.w("guide_saves.json"), {}); saves.setdefault(item, {})[phase] = True
+        dump_json(P.w("guide_saves.json"), saves)
     units = {t["unit"] for t in tr if t.get("unit")}
     if item == "SHARED":   # every unit of SHARED section 4 can be cited by the feature guides, traced or not
         units |= set(_unit_headings(section(text, SECTION_TITLES[3], SECTION_TITLES) or ""))
@@ -1326,7 +1366,7 @@ def save_concepts(P, entities):
 def save_conflicts(P, conflicts):
     if P.w("conflicts.json").exists():
         return "ERROR: the conflicts are already saved; do not call save_conflicts again."
-    feats = {f["id"] for f in load_json(P.w("features.json"), {"features": []})["features"]}
+    feats = {f["id"] for f in load_json(P.w("features.json"), {"features": []})["features"]} | {"SHARED"}
     items = as_list(conflicts)
     if items is None:
         items = []
@@ -1337,7 +1377,7 @@ def save_conflicts(P, conflicts):
         fs = [str(x).strip() for x in (as_list(c.get("features")) or [])]
         bad = [x for x in fs if x not in feats]
         if not fs or bad:
-            errs.append(f"conflict {i}: \"features\" must list feature ids of the requirements" + (f" (unknown: {', '.join(bad)})" if bad else ""))
+            errs.append(f"conflict {i}: \"features\" must list \"SHARED\" or feature ids of the requirements" + (f" (unknown: {', '.join(bad)})" if bad else ""))
         for k in ("entity", "conflict", "resolution"):
             if not str(c.get(k) or "").strip():
                 errs.append(f"conflict {i}: missing \"{k}\"")

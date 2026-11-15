@@ -5,6 +5,7 @@ WareHouse/<session>/retrieval/ (work/ and map/). Nothing else is added to the te
 """
 import json
 import os
+import ast
 import re
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -147,6 +148,8 @@ SYNTH_RULES = """## Noise rules
 12. Each statement of behavior belongs to the component cited on the same evidence line.
 13. Field types and defaults: when evidence disagrees with the model catalog line, the catalog line wins.
 14. When the reference builds a scenario's result in the client (several calls), a step adds the endpoint that returns that result.
+15. From the evidence take only the structure: units, signatures, call flow, libraries. Every rule of sections 4 and 5 (who may do what, what is refused, how a value is validated, what is visible, what changes) is a rule a scenario states, with the scenario id after it. A behavior of the evidence that no scenario states is not built: it goes to section 7 as "do not reproduce", or is left out.
+16. Relations and their cardinality come from the text of the requirements; when the text does not decide, use the simplest one and state the choice.
 ## Never include function bodies, whole files or code examples."""
 
 STEP_RULES = """## Implementation steps (section 6)
@@ -178,7 +181,7 @@ One object per component of the inventory, with its id exactly as in the invento
 Use the names exactly as written, without adding words. A component marked [supports a covered step] needs a unit described in section 4 or 5, or, when it is marked [shared], its SHARED unit. A component marked [shared] uses its SHARED unit, without repeating its signature."""
 
 SHARED = """You write ONE guide, SHARED, that developer agents read first. It has two parts, in section 4:
-1. The "Domain model" unit, first: the model of every entity of the glossary, written from the requirements (not from the reference): fields with types, date names, relations (including the hierarchy and the constraints the requirements give), value sets, and the cross-cutting rules the requirements state (counting rules, account states, validations shared by several features, the access of each role), and that states that depend on the passing of time are computed when read. Every feature guide extends these models by name.
+1. The "Domain model" unit, first: the model of every entity of the glossary, written from the requirements (not from the reference): fields with types, date names, relations (including the hierarchy and the constraints the requirements give), value sets, and the cross-cutting rules the requirements state (counting rules, account states, validations shared by several features, the access of each role), and that states that depend on the passing of time are computed when read. Every value a scenario reads is stored in the Domain model or computable from what it stores; what must be stored for that is declared in it. Every feature guide extends these models by name.
 2. The shared units: the components that more than one feature uses, at the same depth as a feature guide, so that the feature guides can refer to them instead of repeating.
 Use only the material below, and state only what it supports. Section 1: what these units are for and which features use them (no coverage lines). Section 6: the order in which to build the domain model and the shared units. Section 7: the cross-cutting pitfalls (exception handling, deletion and cascades, role checks, counting rules), in the three-part form. Describe the behavior of base classes only if the evidence shows it.
 
@@ -204,7 +207,10 @@ Save with the tool save_guide {"item": "SHARED", "content": "<the guide>", "trac
 # Evidence excerpts about them
 <<EVIDENCE_EXCERPTS>>
 
-# Model catalog lines of the models involved (for types and defaults)
+# Behavior seen only in the reference (marked [reference only] in the evidence): no scenario asks for it. Do not build it; it may appear only in section 7 as "do not reproduce"
+<<REFERENCE_ONLY>>
+
+# Model catalog lines of the models involved (for field types and defaults only; relations and their cardinality come from the requirements)
 <<CATALOG_LINES>>
 
 # Reference names that must not appear in the guide
@@ -248,7 +254,10 @@ Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the guide>
 # Evidence per scenario
 <<EVIDENCE>>
 
-# Model catalog lines of the models involved (for types and defaults)
+# Behavior seen only in the reference (marked [reference only] in the evidence): no scenario asks for it. Do not build it; it may appear only in section 7 as "do not reproduce"
+<<REFERENCE_ONLY>>
+
+# Model catalog lines of the models involved (for field types and defaults only; relations and their cardinality come from the requirements)
 <<CATALOG_LINES>>
 
 # From the feature context: routes of the reference and declared dependencies (to see which handlers serve the feature; never write these routes in the guide)
@@ -273,9 +282,11 @@ Find conflicts of these kinds:
 - the same rule decided differently in two guides (derived states and values, permissions and roles, validations, deletion, counting rules);
 - a step that contradicts the requirements or the Domain model;
 - a step that depends on a rule of another feature without referring to it.
-For each conflict give the features whose guides must change, the entity or rule, the conflict, and the resolution: the version to keep, following the requirements and the Domain model. Do not report differences of style or wording. Do not report a conflict that needs a change to SHARED: SHARED wins.
+Use the list of declared classes below (facts found by script) to see the same entity or the same unit declared in more than one guide or outside the Domain model.
+Precedence: the requirements win over SHARED, and SHARED wins over the feature guides. When SHARED contradicts the requirements, the conflict lists "SHARED" and the feature guides that repeat the part in conflict.
+For each conflict give the guides that must change, the entity or rule, the conflict, and the resolution: the version to keep, following the requirements, then SHARED. Do not report differences of style or wording.
 
-Save with the tool save_conflicts {"conflicts": [{"features": ["RFxx", ...], "entity": "...", "conflict": "...", "resolution": "..."}]} (an empty list if there is none). Then reply only "conflicts saved".
+Save with the tool save_conflicts {"conflicts": [{"features": ["SHARED" or "RFxx", ...], "entity": "...", "conflict": "...", "resolution": "..."}]} (an empty list if there is none). Then reply only "conflicts saved".
 
 # Requirements
 <<REQUIREMENTS>>
@@ -285,11 +296,19 @@ Save with the tool save_conflicts {"conflicts": [{"features": ["RFxx", ...], "en
 
 # Implementation steps of each guide
 <<STEPS>>
+
+# Classes declared in the code of section 4 of each guide, by base class (found by script)
+<<DECLARED_CLASSES>>
 """
 
 SHARED_CHECK = """You check the SHARED guide against the requirements before the feature guides are written from it: every feature guide extends its Domain model and refers to its units, so an error here reaches all of them.
 
-Find in SHARED the statements that contradict the scenarios of the requirements or leave out part of what they state. Compare with the text of the scenarios, not with the glossary (the glossary is a summary). Do not report differences of style or wording, nor what the requirements do not decide.
+Find in SHARED:
+- statements that contradict the scenarios of the requirements or leave out part of what they state;
+- rules (who may do what, what is refused, how a value is validated, what is visible) that no scenario states: remove them, or move them to section 7 as "do not reproduce";
+- values a scenario reads that the Domain model neither stores nor can compute from what it stores;
+- relations whose cardinality differs from the text of the requirements.
+Compare with the text of the scenarios, not with the glossary (the glossary is a summary). Do not report differences of style or wording, nor what the requirements do not decide.
 
 If you find nothing, do not call any tool and reply only "SHARED unchanged".
 Otherwise revise SHARED: change only the statements you found, keep every other part, every unit name and every heading as it is, and save the whole guide with the tool save_guide {"item": "SHARED", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "SHARED revised".
@@ -313,15 +332,17 @@ Otherwise revise SHARED: change only the statements you found, keep every other 
 
 NO_SHARED = "There is no SHARED guide to check. Do not call any tool. Reply only \"SHARED unchanged\"."
 
-REVISION = """You revise the implementation guide of feature <<FEATURE_ID>> to resolve the conflicts below, found between the guides of the system. Apply each resolution; change only what the conflicts require (the steps, and sections 3 to 5 or 7 where the change reaches them) and keep the rest of the guide as it is, including the coverage lines of section 1.
+REVIEW = """You review the implementation guide of feature <<FEATURE_ID>> before a developer agent builds from it. Precedence: the requirements, then SHARED, then this guide.
+1. Apply the resolution of each conflict below, found between the guides of the system (none: skip this part).
+2. Find the statements of this guide that contradict the scenarios of feature <<FEATURE_ID>> or leave out part of what they state, and the rules (who may do what, what is refused, how a value is validated, what is visible) that no scenario states. Compare with the text of the scenarios.
+If there is nothing to change, do not call any tool and reply only "guide unchanged".
+Otherwise revise the guide: change only what the conflicts and the findings require, keep every other part, the coverage lines of section 1, every unit name and every heading as they are, and save the whole guide with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "guide revised for <<FEATURE_ID>>".
 
 <<NAMING_RULES>>
 
 <<GUIDE_FORMAT>>
 
 <<STEP_RULES>>
-
-Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "guide revised for <<FEATURE_ID>>".
 
 # Conflicts to resolve in this guide
 <<CONFLICTS>>
@@ -342,9 +363,27 @@ Save with the tool save_guide {"item": "<<FEATURE_ID>>", "content": "<the whole 
 <<REFERENCE_NAMES>>
 """
 
+SHARED_REVIEW = """You revise the SHARED guide to resolve the conflicts below, found between the guides of the system after they were written. Precedence: the requirements win over SHARED. Apply each resolution; change only what the conflicts require and keep every other part, every unit name and every heading as they are. Save the whole guide with the tool save_guide {"item": "SHARED", "content": "<the whole revised guide>"} — leave out "trace": the saved one is kept. It checks it and may refuse with the reasons; fix and call again. Then reply only "guide revised for SHARED".
+
+<<NAMING_RULES>>
+
+<<GUIDE_FORMAT>>
+
+# Conflicts to resolve in SHARED
+<<CONFLICTS>>
+
+# SHARED guide as saved
+<<SHARED_GUIDE>>
+
+# Requirements
+<<REQUIREMENTS>>
+
+# Reference names that must not appear in the guide
+<<REFERENCE_NAMES>>
+"""
+
 NO_RETRY = "Every scenario already has its evidence. Do not call any tool. Reply only \"no retry\"."
 
-NO_REVISION = "There are no conflicts to resolve between the guides. Do not call any tool. Reply only \"no revision\"."
 
 
 def fill(template, **values):
@@ -367,8 +406,64 @@ STEP_RE = re.compile(r"^\s*(Given|When|Then|And|But)\b", re.M)
 CONF_RANK = {"high": 3, "medium": 2, "low": 1, "no match": 0}
 
 
+DESCRIPTION_ITEM = """{sid} - Rules of the feature description
+  This item is not a Gherkin scenario: it lists the rules stated in the description of feature {fid}, which the
+  scenarios do not necessarily cover. Each numbered rule is one step of the traceability (step N is rule N). Look in
+  the reference for the code that applies each rule.
+{rules}"""
+
+
+def feature_description(block):
+    """The text between the "Feature:" line and the first scenario."""
+    lines = block.splitlines()
+    start = next((i for i, ln in enumerate(lines) if re.match(r"\s*Feature:", ln)), None)
+    if start is None:
+        return ""
+    out = []
+    for ln in lines[start + 1:]:
+        if re.match(r"\s*Scenario:", ln):
+            break
+        out.append(ln)
+    return "\n".join(out).strip()
+
+
+def description_rules(desc):
+    """The rules of a feature description, one per sentence or list item. Wrapped lines are joined; a list item
+    starts at "-", "*" or "N."; a line ending with ";" ends an item; a sentence ending with ":" introduces the next
+    item and is joined to it."""
+    items, cur = [], ""
+    for ln in desc.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if re.match(r"^([-*]|\d+\.)\s+", s):
+            if cur:
+                items.append(cur)
+            cur = re.sub(r"^([-*]|\d+\.)\s+", "", s)
+        else:
+            cur = (cur + " " + s).strip()
+        if cur.endswith(";"):
+            items.append(cur); cur = ""
+    if cur:
+        items.append(cur)
+    out, lead = [], ""
+    for it in items:
+        for sent in re.split(r"(?<=[.])\s+(?=[A-Z(\"])", it):
+            sent = sent.strip()
+            if not sent:
+                continue
+            if sent.endswith(":") and not lead:
+                lead = sent; continue
+            out.append((lead + " " + sent).strip() if lead else sent); lead = ""
+    if lead:
+        out.append(lead)
+    return out
+
+
 def parse_requirements(text):
-    """(intro, features): features = [{id, title, gherkin, scenarios: [{id, title, text, steps}]}]."""
+    """(intro, features): features = [{id, title, gherkin, scenarios: [{id, title, text, steps}]}]. When the
+    description of a feature states rules, the first item of its scenarios is RFxx.0, the list of those rules (with
+    "rules"), explored like a scenario but not counted in the coverage of section 1."""
     intro = text.split("```gherkin")[0].strip()
     feats = []
     for block in re.findall(r"```gherkin\n(.*?)```", text, re.S):
@@ -377,6 +472,12 @@ def parse_requirements(text):
         for sm in re.finditer(r"(  Scenario:\s*(RF\d\d\.\d+)\s*-\s*(.+?)\n(.*?))(?=\n  Scenario:|\Z)", block, re.S):
             scen.append({"id": sm.group(2), "title": sm.group(3).strip(), "text": sm.group(1).rstrip(),
                          "steps": len(STEP_RE.findall(sm.group(4)))})
+        rules = description_rules(feature_description(block))
+        if rules:
+            sid = f"{m.group(1)}.0"
+            scen.insert(0, {"id": sid, "title": "Rules of the feature description", "rules": rules, "steps": len(rules),
+                            "text": DESCRIPTION_ITEM.format(sid=sid, fid=m.group(1),
+                                                            rules="\n".join(f"  {i}. {r}" for i, r in enumerate(rules, 1)))})
         feats.append({"id": m.group(1), "title": m.group(2).strip(), "gherkin": block.strip(), "scenarios": scen})
     return intro, feats
 
@@ -399,6 +500,47 @@ def _load(p, default=None):
         return json.load(open(p, encoding="utf-8"))
     except Exception:
         return default
+
+
+REF_ONLY_RE = re.compile(r"^[-*]\s+[*_ \"'`\u201c\u201d\u2018\u2019]*\[reference only\]", re.I)
+
+
+def _expand_list_lines(text):
+    """A line holding a list written as Python or JSON (an evidence field saved from a list) becomes one bullet per item."""
+    out = []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s.startswith(("['", '["')) and s.endswith("]"):
+            try:
+                items = ast.literal_eval(s)
+                if isinstance(items, list):
+                    out += ["- " + re.sub(r"^\s*[-*]\s+", "", str(i).strip()) for i in items if str(i).strip()]
+                    continue
+            except Exception:
+                pass
+        out.append(ln)
+    return "\n".join(out)
+
+
+def split_reference_only(text):
+    """(evidence without its [reference only] bullets, those bullets). The bullet ends at the next top-level bullet or
+    heading; its indented lines go with it."""
+    keep, moved, cur = [], [], None
+    for ln in _expand_list_lines(text).splitlines():
+        if re.match(r"^([-*]\s|#)", ln):
+            cur = moved if REF_ONLY_RE.match(ln) else keep
+        (cur if cur is not None else keep).append(ln)
+    return "\n".join(keep), "\n".join(moved)
+
+
+def reference_only_block(texts):
+    """The [reference only] bullets of several evidences, with the scenario id: {sid: text} -> markdown."""
+    out = []
+    for sid, t in texts.items():
+        _, moved = split_reference_only(section(t, "Differences and pitfalls", EVIDENCE_PARTS) or "")
+        if moved.strip():
+            out.append(f"## {sid}\n{moved.strip()}")
+    return "\n".join(out) or "(none)"
 
 
 def evidence_texts(work, feat):
@@ -546,6 +688,7 @@ def build_shared(work, map_dir):
     return fill(SHARED, NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT, SYNTH_RULES=SYNTH_RULES, TRACE_RULES=TRACE_RULES,
                 GLOSSARY=open(os.path.join(work, "glossary.md"), encoding="utf-8").read(), REQUIREMENTS=req,
                 SHARED_COMPONENTS=lst, EVIDENCE_EXCERPTS="\n".join(excerpts) or "(none)",
+                REFERENCE_ONLY=reference_only_block(ev_all),
                 CATALOG_LINES=catalog_lines(map_dir, _models_of(work, map_dir, inv["shared"], [f["id"] for f in data["features"]])),
                 REFERENCE_NAMES=", ".join(reference_names(work, map_dir)) or "(none)")
 
@@ -577,7 +720,8 @@ def build_syntheses(work, map_dir, guide_dir):
                               GUIDE_FORMAT=GUIDE_FORMAT, STEP_RULES=STEP_RULES, SYNTH_RULES=SYNTH_RULES, TRACE_RULES=TRACE_RULES,
                               GLOSSARY=gl, FEATURE_LIST=feature_list(data), FEATURE_TITLE=f["title"],
                               FEATURE_GHERKIN=f["gherkin"], INVENTORY=invl, SHARED_UNITS=units, SHARED_GUIDE=shared,
-                              EVIDENCE="\n".join(f"## Evidence {k}\n{v}" for k, v in evs.items()),
+                              EVIDENCE="\n".join(f"## Evidence {k}\n{split_reference_only(v)[0]}" for k, v in evs.items()),
+                              REFERENCE_ONLY=reference_only_block(evs),
                               CATALOG_LINES=catalog_lines(map_dir, _models_of(work, map_dir, fi["components"], [fid])),
                               ROUTES_AND_DEPENDENCIES=routes, REFERENCE_NAMES=banned)))
     return out
@@ -587,8 +731,34 @@ GUIDE_TITLES = ["Feature objective and coverage", "Libraries and their roles", "
                 "Call flow", "Implementation steps", "Differences and pitfalls"]
 
 
+def declared_classes(work, guide_dir):
+    """Facts for the coherence check, by script: per base class, the classes declared in the code of section 4 of each
+    guide (SHARED first), with the guide. Only bases declared in two or more guides, or classes declared in two or more
+    guides, are listed."""
+    data = _load(os.path.join(work, "features.json"))
+    by_base = {}
+    for gid in ["SHARED"] + [f["id"] for f in data["features"]]:
+        gp = os.path.join(guide_dir, f"{gid}.md")
+        if not os.path.exists(gp):
+            continue
+        s4 = section(open(gp, encoding="utf-8").read(), GUIDE_TITLES[3], GUIDE_TITLES) or ""
+        code = "\n".join(re.findall(r"```(?:python)?\n(.*?)```", s4, re.S))
+        for name, bases in re.findall(r"^\s*class\s+(\w+)\s*(?:\(([^)]*)\))?\s*:", code, re.M):
+            if name == "Meta":
+                continue
+            for base in [x.strip().split(".")[-1] for x in (bases or "").split(",") if x.strip()] or ["(no base)"]:
+                by_base.setdefault(base, {}).setdefault(name, set()).add(gid)
+    out = []
+    for base, classes in sorted(by_base.items()):
+        guides = {g for gs in classes.values() for g in gs}
+        if len(guides) < 2:
+            continue
+        out.append(f"- {base}: " + "; ".join(f"{n} ({', '.join(sorted(gs))})" for n, gs in sorted(classes.items())))
+    return "\n".join(out) or "(none)"
+
+
 def build_coherence(work, guide_dir):
-    """One prompt: SHARED section 4 and section 6 of every feature guide."""
+    """One prompt: SHARED section 4, section 6 of every feature guide and the declared classes."""
     data = _load(os.path.join(work, "features.json"))
     sp = os.path.join(guide_dir, "SHARED.md")
     shared = open(sp, encoding="utf-8").read() if os.path.exists(sp) else ""
@@ -600,7 +770,7 @@ def build_coherence(work, guide_dir):
             steps.append(f"## {f['id']} - {f['title']}\n{s6.strip()}")
     return fill(COHERENCE, REQUIREMENTS=open(os.path.join(work, "requirements.md"), encoding="utf-8").read(),
                 SHARED_SECTION_4=(section(shared, GUIDE_TITLES[3], GUIDE_TITLES) or "(none)").strip(),
-                STEPS="\n\n".join(steps) or "(none)")
+                STEPS="\n\n".join(steps) or "(none)", DECLARED_CLASSES=declared_classes(work, guide_dir))
 
 
 def build_shared_check(work, map_dir, guide_dir):
@@ -615,22 +785,30 @@ def build_shared_check(work, map_dir, guide_dir):
                 REFERENCE_NAMES=", ".join(reference_names(work, map_dir)) or "(none)")
 
 
-def build_revisions(work, map_dir, guide_dir):
-    """One prompt per feature guide named in a conflict; a single no-op item when there is no conflict."""
+def build_reviews(work, map_dir, guide_dir):
+    """One review prompt per feature guide (its conflicts, and the guide against its scenarios), plus one for SHARED
+    when a conflict names it."""
     data = _load(os.path.join(work, "features.json"))
     conflicts = _load(os.path.join(work, "conflicts.json"), {"conflicts": []})["conflicts"]
     sp = os.path.join(guide_dir, "SHARED.md")
     shared = open(sp, encoding="utf-8").read() if os.path.exists(sp) else "(no SHARED guide)"
     banned = ", ".join(reference_names(work, map_dir)) or "(none)"
+
+    def listed(gid):
+        mine = [c for c in conflicts if gid in c.get("features", [])]
+        return "\n".join(f"- {c['entity']}: {c['conflict']} Resolution: {c['resolution']} (guides: {', '.join(c['features'])})"
+                         for c in mine)
     out = []
+    if os.path.exists(sp) and listed("SHARED"):
+        out.append(("SHARED", fill(SHARED_REVIEW, NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT, CONFLICTS=listed("SHARED"),
+                                   SHARED_GUIDE=shared, REQUIREMENTS=open(os.path.join(work, "requirements.md"), encoding="utf-8").read(),
+                                   REFERENCE_NAMES=banned)))
     for f in data["features"]:
-        mine = [c for c in conflicts if f["id"] in c.get("features", [])]
         gp = os.path.join(guide_dir, f"{f['id']}.md")
-        if not mine or not os.path.exists(gp):
+        if not os.path.exists(gp):
             continue
-        cl = "\n".join(f"- {c['entity']}: {c['conflict']} Resolution: {c['resolution']} (guides: {', '.join(c['features'])})" for c in mine)
-        out.append((f["id"], fill(REVISION, FEATURE_ID=f["id"], NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT,
-                                  STEP_RULES=STEP_RULES, CONFLICTS=cl, GUIDE=open(gp, encoding="utf-8").read(),
+        out.append((f["id"], fill(REVIEW, FEATURE_ID=f["id"], NAMING_RULES=NAMING_RULES, GUIDE_FORMAT=GUIDE_FORMAT,
+                                  STEP_RULES=STEP_RULES, CONFLICTS=listed(f["id"]) or "(none)", GUIDE=open(gp, encoding="utf-8").read(),
                                   FEATURE_TITLE=f["title"], FEATURE_GHERKIN=f["gherkin"], FEATURE_LIST=feature_list(data),
                                   SHARED_GUIDE=shared, REFERENCE_NAMES=banned)))
-    return out or [("none", NO_REVISION)]
+    return out

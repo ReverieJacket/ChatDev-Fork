@@ -94,7 +94,7 @@ def build_tree(root, out):
             if os.path.getsize(p) > 10 * 1024 * 1024:
                 continue
             if fn.endswith(".py") and not fn.startswith("test_"):
-                src = open(p, encoding="utf-8", errors="replace").read()
+                src = open(p, encoding="utf-8-sig", errors="replace").read()
                 try:
                     tree = ast.parse(src)
                 except SyntaxError:
@@ -155,7 +155,7 @@ def resolve_imports(root, relpaths):
         is_pkg = rel.endswith("__init__.py")
         pkg = mid if is_pkg else (mid.rsplit(".", 1)[0] if "." in mid else "")
         try:
-            tree = ast.parse(open(os.path.join(root, rel), encoding="utf-8", errors="replace").read())
+            tree = ast.parse(open(os.path.join(root, rel), encoding="utf-8-sig", errors="replace").read())
         except SyntaxError:
             continue
         for n in ast.walk(tree):
@@ -169,7 +169,7 @@ def resolve_imports(root, relpaths):
                         continue
                     parts = pkg.split(".") if pkg else []
                     up = n.level - 1
-                    if up > len(parts):
+                    if up >= len(parts):   # beyond the top-level package: ImportError in Python
                         continue
                     parts = parts[: len(parts) - up] if up else parts
                     base = ".".join(parts + ([n.module] if n.module else []))
@@ -214,7 +214,7 @@ def framework_links(root, out):
     path_of = {mid: m["path"] for mid, m in mods.items()}
     defined, aliases, trees = {}, {}, {}
     for mid, m in mods.items():
-        tr = ast.parse(open(os.path.join(root, m["path"]), encoding="utf-8", errors="replace").read()); trees[mid] = tr
+        tr = ast.parse(open(os.path.join(root, m["path"]), encoding="utf-8-sig", errors="replace").read()); trees[mid] = tr
         defined[mid] = {n.name for n in tr.body if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))}
         al = {}
         pkg = mid if m["path"].endswith("__init__.py") else mid.rsplit(".", 1)[0] if "." in mid else ""
@@ -227,6 +227,8 @@ def framework_links(root, out):
                 if n.level:
                     parts = pkg.split(".") if pkg else []
                     up = n.level - 1
+                    if up >= len(parts):   # invalid relative import (beyond the top-level package): no alias
+                        continue
                     parts = parts[: len(parts) - up] if up else parts
                     base = ".".join(parts + ([n.module] if n.module else []))
                 for a in n.names:
@@ -396,7 +398,7 @@ def _auth_user_model(root):
         for fn in files:
             if not fn.endswith(".py"):
                 continue
-            src = open(os.path.join(d, fn), encoding="utf-8", errors="replace").read()
+            src = open(os.path.join(d, fn), encoding="utf-8-sig", errors="replace").read()
             if "AUTH_USER_MODEL" not in src:
                 continue
             try:
@@ -413,7 +415,7 @@ def models_catalog(root, out):
     T = json.load(open(os.path.join(out, "tree.json"), encoding="utf-8"))
     info = {}
     for cid, c in T["classes"].items():
-        src = open(os.path.join(root, c["module"]), encoding="utf-8", errors="replace").read()
+        src = open(os.path.join(root, c["module"]), encoding="utf-8-sig", errors="replace").read()
         tree = ast.parse(src)
         node = next((n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.name == c["name"] and n.lineno <= c["start"] + 50 and n.end_lineno == c["end"]), None)
         if node is None:
@@ -527,7 +529,10 @@ def run_pythograph(root, out, revision):
     }
     sizes = {}
     for fname, args in cmds.items():
-        r = subprocess.run([sys.executable, "-m", "pythograph", *args], capture_output=True, text=True, encoding="utf-8")
+        # PYTHONIOENCODING: on Windows the child would write its stdout in the locale code page (cp1252), and any
+        # non-ASCII character in the output would fail the utf-8 decoding here
+        r = subprocess.run([sys.executable, "-m", "pythograph", *args], capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         if r.returncode != 0:
             raise RuntimeError(f"pythograph {args[0]} failed ({r.returncode}): {r.stderr.strip()[-800:]}")
         open(os.path.join(out, fname), "w", encoding="utf-8").write(r.stdout)

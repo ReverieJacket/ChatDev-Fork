@@ -1,11 +1,13 @@
 """File-related function tools for model-invoked file access."""
 
+import ast
 import fnmatch
 import locale
 import mimetypes
 import os
 import re
 import shutil
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import (
@@ -400,13 +402,25 @@ def save_file(
         raise OSError(f"Failed to write file '{target}': {exc}") from exc
 
     size = target.stat().st_size if target.exists() else None
-    return {
+    response: Dict[str, Any] = {
         "path": ctx.to_workspace_relative(target),
         "absolute_path": str(target),
         "size": size,
         # "mode": mode,
         # "encoding": encoding if content is not None else None,
     }
+    if target.suffix == ".py":
+        try:
+            written_text = target.read_bytes().decode(encoding, errors="replace")
+        except OSError:
+            written_text = content
+        syntax_error = _python_syntax_error(written_text)
+        if syntax_error:
+            response["syntax_warning"] = (
+                f"The saved file is not valid Python: {syntax_error}. "
+                "The file was written as given; check whether the content is complete."
+            )
+    return response
 
 
 def read_text_file_snippet(
@@ -451,8 +465,13 @@ def read_file_segment(
     line_count: Annotated[int, ParamMeta(description="Number of lines to include starting from start_line")]=40,
     inline_line_numbers: Annotated[
         bool,
-        ParamMeta(description="If true, prefix each snippet line with its line number inside the snippet"),
-    ] = False,
+        ParamMeta(
+            description=(
+                "Prefix each snippet line with '<line number>:' (default true). The prefix is not part "
+                "of the file: never copy it into text you write back"
+            )
+        ),
+    ] = True,
     encoding: Annotated[str, ParamMeta(description="Explicit encoding or 'auto'")]="auto",
     include_line_offsets: Annotated[
         bool,
@@ -460,7 +479,11 @@ def read_file_segment(
     ] = False,
     _context: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """Read a line range plus metadata from a workspace file."""
+    """
+    Read a line range plus metadata from a workspace file. Each snippet line is prefixed with its
+    1-based line number and a colon (for example '63:    x = 1'); use these numbers for
+    apply_text_edits. The prefix is not part of the file content.
+    """
 
     if start_line < 1:
         raise ValueError("start_line must be >= 1")
@@ -558,7 +581,14 @@ def apply_text_edits(
     ] = None,
     _context: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """Apply ordered line edits with newline and encoding preservation."""
+    """
+    Replace lines start_line..end_line (1-based, inclusive) of a file with `replacement`.
+    Take the line numbers from a read_file_segment call or from the `result_snippet` of the
+    previous edit of the same file, because every edit shifts the lines below it. The response
+    includes `result_snippet`: the edited region with line numbers and a few surrounding lines;
+    check it to confirm the edit landed where intended. For .py files, `syntax_warning` is
+    present when the file does not parse after the edit.
+    """
 
     ctx = FileToolContext(_context)
     target = ctx.resolve_under_workspace(path)
@@ -584,9 +614,10 @@ def apply_text_edits(
         rendered += newline_style
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(rendered, encoding=used_encoding)
+    # newline="" keeps Windows text mode from turning the "\r\n" joins into "\r\r\n" (doubled lines)
+    target.write_text(rendered, encoding=used_encoding, newline="")
     stat = target.stat()
-    return {
+    response: Dict[str, Any] = {
         "path": ctx.to_workspace_relative(target),
         "encoding": used_encoding,
         "newline": newline_style,
@@ -596,6 +627,22 @@ def apply_text_edits(
         "file_size": stat.st_size,
         "modified_ts": stat.st_mtime,
     }
+    response.update(_describe_edit_result(lines, normalized[0]))
+    if target.suffix == ".py":
+        syntax_error = _python_syntax_error(rendered)
+        if syntax_error:
+            was_valid = _python_syntax_error(original_text) is None
+            origin = (
+                "The file was valid before this edit."
+                if was_valid
+                else "The file was already invalid before this edit."
+            )
+            response["syntax_warning"] = (
+                f"After this edit the file is not valid Python: {syntax_error}. {origin} "
+                "The edit was applied; check result_snippet."
+            )
+    return response
+
 
 
 def rename_path(
@@ -796,6 +843,9 @@ def _read_text_content(path: Path, encoding: str) -> tuple[str, str]:
         return path.read_text(encoding=encoding), encoding
 
     raw = path.read_bytes()
+    # Use utf-8-sig only when the file already has a BOM; otherwise rewriting would add one
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw.decode("utf-8-sig"), "utf-8-sig"
     for candidate in _candidate_encodings():
         try:
             return raw.decode(candidate), candidate
@@ -807,7 +857,6 @@ def _read_text_content(path: Path, encoding: str) -> tuple[str, str]:
 def _candidate_encodings() -> List[str]:
     preferred = locale.getpreferredencoding(False) or ""
     ordered = [
-        "utf-8-sig",
         "utf-8",
         preferred,
         "utf-16",
@@ -827,6 +876,65 @@ def _candidate_encodings() -> List[str]:
 
 
 _LINE_BREAK_RE = re.compile(r"\r\n|\r|\n")
+
+
+_EDIT_RESULT_CONTEXT_LINES = 3
+_EDIT_RESULT_MAX_REGION_LINES = 40
+_EDIT_RESULT_REGION_EDGE_LINES = 12
+
+
+def _describe_edit_result(lines: Sequence[str], edit: "TextEdit") -> Dict[str, Any]:
+    """Return the edited region of the new file, numbered, with a few lines of context."""
+
+    total = len(lines)
+    if total == 0:
+        return {"result_start_line": 0, "result_end_line": 0, "result_snippet": ""}
+
+    region_start = min(edit.start_line, total)
+    region_end = min(edit.start_line + len(edit.replacement_lines) - 1, total)
+    first = max(1, region_start - _EDIT_RESULT_CONTEXT_LINES)
+    last = min(total, max(region_end, region_start - 1) + _EDIT_RESULT_CONTEXT_LINES)
+
+    def numbered(start: int, end: int) -> List[str]:
+        return [f"{number}:{lines[number - 1]}" for number in range(start, end + 1)]
+
+    if region_end - region_start + 1 > _EDIT_RESULT_MAX_REGION_LINES:
+        head_end = region_start + _EDIT_RESULT_REGION_EDGE_LINES - 1
+        tail_start = region_end - _EDIT_RESULT_REGION_EDGE_LINES + 1
+        omitted = tail_start - head_end - 1
+        rendered = (
+            numbered(first, head_end)
+            + [f"... ({omitted} lines of the replacement omitted) ..."]
+            + numbered(tail_start, last)
+        )
+    else:
+        rendered = numbered(first, last)
+
+    return {
+        "result_start_line": first,
+        "result_end_line": last,
+        "result_snippet": "\n".join(rendered),
+    }
+
+
+def _python_syntax_error(text: str) -> Optional[str]:
+    """Return a one-line description of the first syntax error in Python source, or None."""
+
+    source = text.lstrip("\ufeff")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ast.parse(source)
+    except SyntaxError as exc:
+        location = f"line {exc.lineno}" if exc.lineno else "unknown line"
+        detail = exc.msg or "invalid syntax"
+        offending = (exc.text or "").strip()
+        if offending:
+            return f"{location}: {detail} -> {offending[:120]}"
+        return f"{location}: {detail}"
+    except (ValueError, RecursionError, MemoryError) as exc:
+        return f"could not be parsed ({exc.__class__.__name__})"
+    return None
 
 
 def _detect_newline(text: str) -> str:
