@@ -46,6 +46,10 @@ class StructuredLogger:
         
         handler.setFormatter(formatter)
         self.logger.addHandler(handler)
+        if log_file:
+            # Records go only to this file. Without this they propagate to the root handlers (server.log + console),
+            # and the console, flooded with prompts of 100-200K chars, can stall and block every logging thread.
+            self.logger.propagate = False
         
         # For correlation IDs
         self.correlation_id = None

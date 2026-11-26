@@ -65,7 +65,7 @@ class LogEntry:
 class WorkflowLogger:
     """Workflow logger that tracks the entire execution lifecycle."""
 
-    def __init__(self, workflow_id: str = None, log_level: LogLevel = LogLevel.DEBUG, use_structured_logging: bool = True, log_to_console: bool = True):
+    def __init__(self, workflow_id: str = None, log_level: LogLevel = LogLevel.DEBUG, use_structured_logging: bool = True, log_to_console: bool = False):
         self.workflow_id = workflow_id or f"workflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         self.logs: List[LogEntry] = []
         self.start_time = datetime.now()

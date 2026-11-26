@@ -118,6 +118,58 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _start_stall_watchdog(log_dir: Path) -> None:
+    """Write the stack of every thread to logs/stacks.txt when a workflow stops logging.
+
+    The newest logs/session_*.log (written since this server started) is checked every 30 s. When it has not grown
+    for STALL_WATCHDOG_SECONDS (default 180; 0 disables) and the workflow has not ended, the stacks are dumped once
+    per stall. Only the standard library is used; nothing here touches the workflow.
+    """
+    import faulthandler
+    import os
+    import threading
+    import time
+
+    limit = float(os.environ.get("STALL_WATCHDOG_SECONDS", "180"))
+    if limit <= 0:
+        return
+    started = time.time()
+
+    def finished(path: Path) -> bool:
+        try:
+            with open(path, "rb") as fh:
+                fh.seek(0, os.SEEK_END)
+                fh.seek(max(0, fh.tell() - 4096))
+                return b"WORKFLOW_END" in fh.read()
+        except OSError:
+            return False
+
+    def run() -> None:
+        dumped = None
+        while True:
+            time.sleep(30)
+            try:
+                files = [p for p in log_dir.glob("session_*.log") if p.stat().st_mtime >= started]
+                if not files:
+                    continue
+                newest = max(files, key=lambda p: p.stat().st_mtime)
+                mtime = newest.stat().st_mtime
+                if time.time() - mtime < limit or dumped == mtime or finished(newest):
+                    continue
+                dumped = mtime
+                with open(log_dir / "stacks.txt", "a", encoding="utf-8") as out:
+                    out.write(
+                        f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} local: {newest.name} has not been written "
+                        f"for {time.time() - mtime:.0f}s; stacks of all threads =====\n"
+                    )
+                    out.flush()
+                    faulthandler.dump_traceback(file=out, all_threads=True)
+            except Exception:
+                continue
+
+    threading.Thread(target=run, name="stall-watchdog", daemon=True).start()
+
+
 def main():
     import uvicorn
 
@@ -151,6 +203,8 @@ def main():
             "(including the WareHouse/ defaults). Install watchfiles (or "
             "`pip install uvicorn[standard]`) to enable exclude filtering."
         )
+
+    _start_stall_watchdog(log_dir)
 
     # Launch the server
     uvicorn.run(
