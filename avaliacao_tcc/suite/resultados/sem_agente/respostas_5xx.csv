@@ -1,0 +1,14 @@
+﻿teste;fase;operacao;metodo;rota;status;corpo_enviado
+test_CONSULTAS_escrita;acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2026-12-10""}, {""task_id"": 2, ""end_date"": ""2026-12-10""}, {""task_id"": 3, ""end_date"": ""2026-12-10""}]}"
+test_CONSULTAS_escrita;acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 4, ""end_date"": ""2026-12-10""}, {""task_id"": 5, ""end_date"": ""2026-12-10""}, {""task_id"": 6, ""end_date"": ""2026-12-10""}, {""task_id"": 7, ""end_date"": ""2026-12-10""}, {""task_id"": 8, ""end_date"": ""2026-12-10""}, {""task_id"": 9, ""end_date"": ""2026-12-10""}]}"
+test_ENTRADA[criar_marco-corpo_nao_objeto];acao;criar_marco;POST;/api/projects/1/goals/1/milestones/;500;[1, 2, 3]
+test_ENTRADA[criar_tarefa-corpo_nao_objeto];acao;criar_tarefa;POST;/api/projects/1/milestones/1/tasks/;500;[1, 2, 3]
+test_RF05_01_projetos;acao;excluir_projeto;DELETE;/api/projects/1/delete/;500;
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2026-12-10""}, {""task_id"": 2, ""start_date"": ""2026-11-25""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2026-12-12""}, {""task_id"": 2, ""start_date"": ""2026-12-18""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2027-02-01""}, {""task_id"": 2, ""start_date"": ""2026-11-26""}]}"
+test_ACESSO[integridade-excluir_projeto-colaborador];acao;excluir_projeto;DELETE;/api/projects/1/delete/;500;
+test_ACESSO[integridade-excluir_projeto-convidado];acao;excluir_projeto;DELETE;/api/projects/1/delete/;500;
+test_ACESSO[integridade-excluir_projeto-de_fora];acao;excluir_projeto;DELETE;/api/projects/1/delete/;500;
+test_ACESSO[integridade-reagendar-convidado];acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2026-12-05""}]}"
+test_ACESSO[integridade-reagendar-de_fora];acao;reagendar;POST;/api/projects/1/tasks/reschedule/;500;"{""tasks"": [{""task_id"": 1, ""end_date"": ""2026-12-05""}]}"

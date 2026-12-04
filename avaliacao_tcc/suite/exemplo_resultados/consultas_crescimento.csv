@@ -1,0 +1,19 @@
+﻿operacao;n_blocos;consultas_n;consultas_2n;classe_consultas;repetidas_n;repetidas_2n;linhas_n;linhas_2n;valores_n;valores_2n;classe_linhas
+listar_projetos;3;4;4;constante;0;0;5;8;8;14;não se aplica (a resposta cresce)
+listar_usuarios;3;4;4;constante;0;0;7;10;30;45;não se aplica (a resposta cresce)
+metas_e_marcos;3;50;83;crescente (+33);16;28;51;87;86;149;não se aplica (a resposta cresce)
+kanban[status];3;20;32;crescente (+12);0;0;35;59;207;387;não se aplica (a resposta cresce)
+kanban[responsavel];3;19;31;crescente (+12);0;0;29;53;202;382;não se aplica (a resposta cresce)
+kanban[sprint];3;19;31;crescente (+12);0;0;29;53;198;378;não se aplica (a resposta cresce)
+lista;3;19;31;crescente (+12);0;0;29;53;195;375;não se aplica (a resposta cresce)
+hierarquia;3;22;37;crescente (+15);0;0;19;34;160;310;não se aplica (a resposta cresce)
+cronograma;3;19;31;crescente (+12);0;0;16;28;65;125;não se aplica (a resposta cresce)
+resumo;3;35;47;crescente (+12);0;0;42;63;49;67;não se aplica (a resposta cresce)
+minhas_demandas;3;6;6;constante;0;0;12;21;33;63;não se aplica (a resposta cresce)
+listar_status;3;6;6;constante;0;0;9;9;24;24;constante
+ver_sprint;3;14;14;constante;0;0;17;23;21;21;crescente (+6)
+historico_tarefa;3;7;7;constante;0;0;11;17;56;104;não se aplica (a resposta cresce)
+listar_comentarios_tarefa;3;10;13;crescente (+3);2;5;10;16;15;30;não se aplica (a resposta cresce)
+ver_projeto;3;7;7;constante;0;0;5;5;7;7;constante
+ver_meta;3;11;11;constante;2;2;9;9;9;9;constante
+ver_marco;3;12;12;constante;2;2;10;10;12;12;constante

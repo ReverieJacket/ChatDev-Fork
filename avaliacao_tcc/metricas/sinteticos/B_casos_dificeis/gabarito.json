@@ -1,0 +1,70 @@
+{
+ "arquivos": 8,
+ "arestas": [
+  [
+   "app.forms",
+   "app.models"
+  ],
+  [
+   "app.models",
+   "app.views"
+  ],
+  [
+   "app.tasks",
+   "app.models"
+  ],
+  [
+   "app.utils",
+   "app.models"
+  ],
+  [
+   "app.views",
+   "app.forms"
+  ],
+  [
+   "app.views",
+   "app.models"
+  ],
+  [
+   "app.views",
+   "app.tasks"
+  ],
+  [
+   "app.views",
+   "app.utils"
+  ],
+  [
+   "ns.mod_a",
+   "app.views"
+  ],
+  [
+   "ns.mod_a",
+   "ns.mod_b"
+  ],
+  [
+   "ns.mod_b",
+   "app"
+  ],
+  [
+   "ns.mod_b",
+   "app.models"
+  ]
+ ],
+ "I": {
+  "app": 0,
+  "app.models": 0.1667,
+  "app.views": 0.6667,
+  "app.utils": 0.5,
+  "app.forms": 0.5,
+  "app.tasks": 0.5,
+  "ns.mod_a": 1,
+  "ns.mod_b": 0.6667
+ },
+ "instaveis": [
+  [
+   "app.models",
+   "app.views"
+  ]
+ ],
+ "proporcao": 0.0833
+}

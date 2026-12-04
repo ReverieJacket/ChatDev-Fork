@@ -1,3 +1,63 @@
+# ChatDev com agente de recuperação — TCC
+
+> Este ramo (`retrieval-agent`) é parte do Trabalho de Conclusão de Curso **"Geração guiada por exemplos: recuperação de aplicações *open-source* do GitHub para um sistema multiagente de desenvolvimento de software"**, de Marcus Vinicius Gonçalves da Silva, sob orientação do Prof. Jheymesson Apolinário Cavalcanti, no curso de Ciência da Computação da Universidade Católica de Pernambuco (Unicap), 2026.
+>
+> O conteúdo original do ChatDev segue abaixo, após a linha horizontal.
+
+## Sobre o trabalho
+
+O trabalho avalia como a introdução de um **agente de recuperação** afeta a qualidade do software produzido pelo ChatDev, executado na plataforma DevAll, e qual o custo dessa introdução.
+
+Com base na literatura de geração de código aumentada por recuperação e no RepoMaster, o agente:
+
+1. traduz os requisitos do software solicitado em termos de busca;
+2. seleciona no GitHub um repositório Django semelhante a esse software;
+3. explora o código do repositório escolhido por meio de grafos e de busca por palavras-chave;
+4. produz guias de implementação entregues aos agentes de desenvolvimento.
+
+Em um estudo exploratório e comparativo, o mesmo *workflow* foi executado com e sem o agente para desenvolver um *backend* web de gestão de projetos, com os mesmos requisitos e o mesmo modelo (Qwen3.8-27B, via OpenRouter). O software de cada condição foi avaliado por uma suíte de testes e por métricas de código, segundo seis características da ISO/IEC 25010:2023, e o custo foi medido em *tokens* e em tempo de execução.
+
+## Onde está cada parte
+
+### Agente e *workflows*
+
+| Caminho | Conteúdo |
+|---|---|
+| `yaml_instance/ChatDev_v1.1-Retrieval.yaml` | *Workflow* com o agente de recuperação (condição com o agente) |
+| `yaml_instance/ChatDev_v1.1.yaml` | *Workflow* de linha de base (condição sem o agente) |
+| `functions/edge_processor/` | Etapas do agente: escolha do repositório (`candidate_steps.py`, `_candidate_core.py`), mapeamento e produção dos guias (`retrieval_steps.py`, `guide_steps.py`, `_retrieval_*.py`) |
+| `functions/function_calling/` | Ferramentas usadas pelo agente (`candidate_tools.py`, `retrieval_tools.py`, `_retrieval_tools_core.py`, `guide_tools.py`) |
+
+### Avaliação (`avaliacao_tcc/`)
+
+| Caminho | Conteúdo |
+|---|---|
+| `avaliacao_tcc/suite/` | Suíte de avaliação (v1.3): testes dos critérios de aceitação, adaptadores de cada *app*, *app* de referência sintético, autotestes, *scripts* de execução, relatório e CDO, e o registro dos ajustes feitos durante a avaliação (`REGISTRO_CORRECOES.md`) |
+| `avaliacao_tcc/suite/resultados/` | Resultados da suíte para cada condição (`sem_agente`, `com_agente`) e a comparação entre elas |
+| `avaliacao_tcc/metricas/` | *Scripts* de instabilidade e complexidade cognitiva, projetos sintéticos de verificação e resultados de cada *app* |
+| `avaliacao_tcc/warehouse/sem_agente/` | Sessão da condição sem o agente: código gerado, manual e consumo de *tokens* |
+| `avaliacao_tcc/warehouse/com_agente/` | Sessão da condição com o agente: código gerado, manual, consumo de *tokens* e artefatos do agente de recuperação (`retrieval/`) |
+
+Cada pasta da avaliação tem um `LEIAME.md` com as instruções de execução.
+
+### O que não foi incluído
+
+- O `execution_logs.json` da condição sem o agente, por exceder o limite de tamanho de arquivo do GitHub. O consumo de *tokens* consta do arquivo `token_usage_*.json` da sessão.
+- O clone do repositório de referência e dos demais candidatos (`retrieval/repo` e `retrieval/candidate/clones`), por serem código de terceiros. O repositório escolhido está identificado em `retrieval/candidate/selection.json`.
+- Ambientes virtuais, *caches* e bancos de dados criados durante a avaliação.
+
+## Como executar
+
+As instruções de instalação e execução do DevAll são as do README original, abaixo. Para reproduzir as condições do estudo, execute o *workflow* `ChatDev_v1.1-Retrieval` (com o agente) ou `ChatDev_v1.1` (sem o agente) com a entrada do experimento, que consta do apêndice do TCC.
+
+A avaliação dos *apps* gerados segue os `LEIAME.md` de `avaliacao_tcc/suite` e `avaliacao_tcc/metricas`.
+
+## Limitações
+
+Houve uma única execução por condição. Por isso, as diferenças observadas entre as condições não podem ser atribuídas com segurança ao agente, e os resultados devem ser lidos como um estudo de caso.
+
+---
+
 # ChatDev 2.0 - DevAll
 
 <p align="center">

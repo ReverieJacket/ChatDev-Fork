@@ -1,0 +1,5 @@
+﻿operacao;n_itens;consultas_n;consultas_2n;classe_consultas;repetidas_n;repetidas_2n;motivo
+reagendar;3;;;não medida;;;respondeu 500
+copiar_tarefa;3;41;62;crescente (+21);4;7;
+mudar_status_tarefa;3;11;11;constante;0;0;
+excluir_marco;3;13;13;constante;0;0;

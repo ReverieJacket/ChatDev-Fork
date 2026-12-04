@@ -1,0 +1,2 @@
+# scripts auxiliares dos agentes
+check_*.py

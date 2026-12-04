@@ -1,0 +1,566 @@
+{
+ "raiz": "H:\\Work\\End Game\\ChatDev\\ChatDev-Fork\\WareHouse\\session_1821d1cc-2080-42c2-888f-ecd2a179f588\\code_workspace\\planner",
+ "padroes_excluidos": [
+  "main.py",
+  "debug_setup.py",
+  "smoke_test.py"
+ ],
+ "arquivos": 25,
+ "dependencias": 57,
+ "dependencias_instaveis": 0,
+ "proporcao_instaveis": 0.0,
+ "erros_de_sintaxe": [],
+ "modulos": [
+  {
+   "modulo": "app",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "app.apps",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "app.authentication",
+   "fan_in": 0,
+   "fan_out": 1,
+   "I": 1.0
+  },
+  {
+   "modulo": "app.compute",
+   "fan_in": 4,
+   "fan_out": 1,
+   "I": 0.2
+  },
+  {
+   "modulo": "app.exceptions",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "app.history",
+   "fan_in": 6,
+   "fan_out": 1,
+   "I": 0.1429
+  },
+  {
+   "modulo": "app.models",
+   "fan_in": 16,
+   "fan_out": 0,
+   "I": 0.0
+  },
+  {
+   "modulo": "app.permissions",
+   "fan_in": 12,
+   "fan_out": 1,
+   "I": 0.0769
+  },
+  {
+   "modulo": "app.services",
+   "fan_in": 6,
+   "fan_out": 3,
+   "I": 0.3333
+  },
+  {
+   "modulo": "app.urls",
+   "fan_in": 0,
+   "fan_out": 11,
+   "I": 1.0
+  },
+  {
+   "modulo": "app.views_auth",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "app.views_comments",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "app.views_copy",
+   "fan_in": 1,
+   "fan_out": 4,
+   "I": 0.8
+  },
+  {
+   "modulo": "app.views_goals",
+   "fan_in": 2,
+   "fan_out": 3,
+   "I": 0.6
+  },
+  {
+   "modulo": "app.views_participants",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "app.views_projects",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "app.views_queries",
+   "fan_in": 1,
+   "fan_out": 6,
+   "I": 0.8571
+  },
+  {
+   "modulo": "app.views_sprints",
+   "fan_in": 1,
+   "fan_out": 4,
+   "I": 0.8
+  },
+  {
+   "modulo": "app.views_statuses",
+   "fan_in": 1,
+   "fan_out": 2,
+   "I": 0.6667
+  },
+  {
+   "modulo": "app.views_tasks",
+   "fan_in": 2,
+   "fan_out": 5,
+   "I": 0.7143
+  },
+  {
+   "modulo": "app.views_users",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "planner",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "planner.asgi",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "planner.urls",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "planner.wsgi",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  }
+ ],
+ "arestas": [
+  {
+   "de": "app.authentication",
+   "para": "app.models",
+   "I_de": 1.0,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.compute",
+   "para": "app.models",
+   "I_de": 0.2,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.history",
+   "para": "app.models",
+   "I_de": 0.1429,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.permissions",
+   "para": "app.models",
+   "I_de": 0.0769,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.services",
+   "para": "app.history",
+   "I_de": 0.3333,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.services",
+   "para": "app.models",
+   "I_de": 0.3333,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.services",
+   "para": "app.permissions",
+   "I_de": 0.3333,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_auth",
+   "I_de": 1.0,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_comments",
+   "I_de": 1.0,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_copy",
+   "I_de": 1.0,
+   "I_para": 0.8,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_goals",
+   "I_de": 1.0,
+   "I_para": 0.6,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_participants",
+   "I_de": 1.0,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_projects",
+   "I_de": 1.0,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_queries",
+   "I_de": 1.0,
+   "I_para": 0.8571,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_sprints",
+   "I_de": 1.0,
+   "I_para": 0.8,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_statuses",
+   "I_de": 1.0,
+   "I_para": 0.6667,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_tasks",
+   "I_de": 1.0,
+   "I_para": 0.7143,
+   "instavel": false
+  },
+  {
+   "de": "app.urls",
+   "para": "app.views_users",
+   "I_de": 1.0,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "app.views_auth",
+   "para": "app.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_auth",
+   "para": "app.permissions",
+   "I_de": 0.75,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_auth",
+   "para": "app.services",
+   "I_de": 0.75,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "app.views_comments",
+   "para": "app.history",
+   "I_de": 0.75,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.views_comments",
+   "para": "app.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_comments",
+   "para": "app.permissions",
+   "I_de": 0.75,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_copy",
+   "para": "app.history",
+   "I_de": 0.8,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.views_copy",
+   "para": "app.models",
+   "I_de": 0.8,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_copy",
+   "para": "app.permissions",
+   "I_de": 0.8,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_copy",
+   "para": "app.services",
+   "I_de": 0.8,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "app.views_goals",
+   "para": "app.compute",
+   "I_de": 0.6,
+   "I_para": 0.2,
+   "instavel": false
+  },
+  {
+   "de": "app.views_goals",
+   "para": "app.models",
+   "I_de": 0.6,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_goals",
+   "para": "app.permissions",
+   "I_de": 0.6,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_participants",
+   "para": "app.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_participants",
+   "para": "app.permissions",
+   "I_de": 0.75,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_participants",
+   "para": "app.services",
+   "I_de": 0.75,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "app.views_projects",
+   "para": "app.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_projects",
+   "para": "app.permissions",
+   "I_de": 0.75,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_projects",
+   "para": "app.services",
+   "I_de": 0.75,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.compute",
+   "I_de": 0.8571,
+   "I_para": 0.2,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.history",
+   "I_de": 0.8571,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.models",
+   "I_de": 0.8571,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.permissions",
+   "I_de": 0.8571,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.views_goals",
+   "I_de": 0.8571,
+   "I_para": 0.6,
+   "instavel": false
+  },
+  {
+   "de": "app.views_queries",
+   "para": "app.views_tasks",
+   "I_de": 0.8571,
+   "I_para": 0.7143,
+   "instavel": false
+  },
+  {
+   "de": "app.views_sprints",
+   "para": "app.compute",
+   "I_de": 0.8,
+   "I_para": 0.2,
+   "instavel": false
+  },
+  {
+   "de": "app.views_sprints",
+   "para": "app.history",
+   "I_de": 0.8,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.views_sprints",
+   "para": "app.models",
+   "I_de": 0.8,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_sprints",
+   "para": "app.permissions",
+   "I_de": 0.8,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_statuses",
+   "para": "app.models",
+   "I_de": 0.6667,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_statuses",
+   "para": "app.permissions",
+   "I_de": 0.6667,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_tasks",
+   "para": "app.compute",
+   "I_de": 0.7143,
+   "I_para": 0.2,
+   "instavel": false
+  },
+  {
+   "de": "app.views_tasks",
+   "para": "app.history",
+   "I_de": 0.7143,
+   "I_para": 0.1429,
+   "instavel": false
+  },
+  {
+   "de": "app.views_tasks",
+   "para": "app.models",
+   "I_de": 0.7143,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_tasks",
+   "para": "app.permissions",
+   "I_de": 0.7143,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_tasks",
+   "para": "app.services",
+   "I_de": 0.7143,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "app.views_users",
+   "para": "app.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "app.views_users",
+   "para": "app.permissions",
+   "I_de": 0.75,
+   "I_para": 0.0769,
+   "instavel": false
+  },
+  {
+   "de": "app.views_users",
+   "para": "app.services",
+   "I_de": 0.75,
+   "I_para": 0.3333,
+   "instavel": false
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+﻿operacao;n_itens;consultas_n;consultas_2n;classe_consultas;repetidas_n;repetidas_2n;motivo
+reagendar;3;21;39;crescente (+18);3;6;
+copiar_tarefa;3;35;50;crescente (+15);7;13;
+mudar_status_tarefa;3;19;19;constante;1;1;
+excluir_marco;3;13;13;constante;0;0;

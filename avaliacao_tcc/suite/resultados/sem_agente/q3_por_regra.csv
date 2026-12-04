@@ -1,0 +1,15 @@
+﻿regra;nome;violacao;ocorrencias
+C1;formato (JSON, Content-Type, 204 vazio);"Content-Type 'text/html; charset=utf-8' em resposta com corpo";3
+C1;formato (JSON, Content-Type, 204 vazio);corpo não é JSON válido em UTF-8;3
+C2;código de sucesso;resposta 201 sem dados;11
+C3;envelope de erro;fields presente com code 'not_authenticated';66
+C3;envelope de erro;fields fora do formato {campo: [mensagens]};16
+C3;envelope de erro;fields presente com code 'error';4
+C3;envelope de erro;"falta o envelope {""error"": {...}}";3
+C4;status e code da situação de erro;"esperado 400 validation_error; recebido 404 'not_found'";4
+C4;status e code da situação de erro;"esperado 409 conflict; recebido 400 'validation_error'";4
+C4;status e code da situação de erro;"esperado 400 validation_error; recebido 403 'permission_denied'";4
+C4;status e code da situação de erro;"esperado 400 validation_error; recebido 404 None";2
+C4;status e code da situação de erro;"esperado 409 conflict; recebido 404 'not_found'";2
+C4;status e code da situação de erro;"esperado 403 permission_denied; recebido 404 'not_found'";2
+C4;status e code da situação de erro;"esperado 404 not_found; recebido 400 'validation_error'";1

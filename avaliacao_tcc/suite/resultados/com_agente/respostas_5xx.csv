@@ -1,0 +1,23 @@
+﻿teste;fase;operacao;metodo;rota;status;corpo_enviado
+test_CONSULTAS_escrita;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2026-12-10""}, {""task"": 2, ""end_date"": ""2026-12-10""}, {""task"": 3, ""end_date"": ""2026-12-10""}]}"
+test_CONSULTAS_escrita;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 4, ""end_date"": ""2026-12-10""}, {""task"": 5, ""end_date"": ""2026-12-10""}, {""task"": 6, ""end_date"": ""2026-12-10""}, {""task"": 7, ""end_date"": ""2026-12-10""}, {""task"": 8, ""end_date"": ""2026-12-10""}, {""task"": 9, ""end_date"": ""2026-12-10""}]}"
+test_ENTRADA[comentar_tarefa-corpo_nao_objeto];acao;comentar_tarefa;POST;/projects/1/items/1/comments/;500;[1, 2, 3]
+test_ENTRADA[reagendar-corpo_nao_objeto];acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;[1, 2, 3]
+test_ENTRADA[login-corpo_nao_objeto];acao;login;POST;/auth/login/;500;[1, 2, 3]
+test_ENTRADA[mudar_senha-corpo_nao_objeto];acao;mudar_senha;POST;/auth/change-password/;500;[1, 2, 3]
+test_ENTRADA[login-tipo_errado-email_objeto];acao;login;POST;/auth/login/;500;"{""email"": {""a"": 1}, ""password"": ""Senha@Forte1""}"
+test_RF09_02_dono_e_dependencia_de_marco;acao;editar_meta;PATCH;/projects/1/goals/1/;500;"{""owner"": 2}"
+test_RF09_02_dono_e_dependencia_de_marco;acao;editar_marco;PATCH;/projects/1/milestones/1/;500;"{""owner"": 2}"
+test_RF09_02_dono_e_dependencia_de_marco;acao;editar_marco;PATCH;/projects/1/milestones/1/;500;"{""owner"": 3}"
+test_RF09_02_dono_e_dependencia_de_marco;acao;editar_marco;PATCH;/projects/1/milestones/1/;500;"{""owner"": 4}"
+test_RF09_02_dono_e_dependencia_de_marco;preparo;editar_marco;PATCH;/projects/1/milestones/1/;500;"{""owner"": 2}"
+test_RF14_01_conteudo_do_resumo;acao;resumo;GET;/projects/1/summary/;500;
+test_RF14_02_mesmos_numeros_em_toda_consulta;acao;resumo;GET;/projects/1/summary/;500;
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2026-12-10""}, {""task"": 2, ""start_date"": ""2026-11-25""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2026-12-12""}, {""task"": 2, ""start_date"": ""2026-12-18""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2027-02-01""}, {""task"": 2, ""start_date"": ""2026-11-26""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 3, ""end_date"": ""2026-12-09""}, {""task"": 4, ""start_date"": ""2026-11-24""}]}"
+test_RF16_04_reagendamento_em_lote;acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 3, ""end_date"": ""2026-12-07""}, {""task"": 1, ""end_date"": ""2026-12-07""}]}"
+test_RF20_06_transferencia_de_sprint_em_risco;acao;resumo;GET;/projects/1/summary/;500;
+test_ACESSO[integridade-reagendar-convidado];acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2026-12-05""}]}"
+test_ACESSO[integridade-reagendar-de_fora];acao;reagendar;POST;/projects/1/tasks/schedule/reschedule/;500;"{""updates"": [{""task"": 1, ""end_date"": ""2026-12-05""}]}"

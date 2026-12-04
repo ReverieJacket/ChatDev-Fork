@@ -1,0 +1,1046 @@
+{
+ "raiz": "H:\\Work\\End Game\\ChatDev\\ChatDev-Fork\\WareHouse\\session_57d767dc-8090-418e-8485-c0a811c70eaf\\code_workspace",
+ "ferramenta": "complexipy @ 503a99fc0c7e63a72de0b9238fd9d454a7758c0f",
+ "padroes_excluidos": [
+  "run.py"
+ ],
+ "funcoes": 172,
+ "media": 3.79,
+ "mediana": 1.0,
+ "maximo": 91,
+ "erros": [],
+ "por_funcao": [
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_task",
+   "linha": 1544,
+   "complexidade": 91
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_kanban",
+   "linha": 1831,
+   "complexidade": 35
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_project",
+   "linha": 872,
+   "complexidade": 29
+  },
+  {
+   "arquivo": "main/exceptions.py",
+   "funcao": "api_exception_handler",
+   "linha": 68,
+   "complexidade": 27
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_task",
+   "linha": 1417,
+   "complexidade": 23
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "sprint_burndown",
+   "linha": 341,
+   "complexidade": 22
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_status",
+   "linha": 2430,
+   "complexidade": 20
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "copy_milestone",
+   "linha": 2805,
+   "complexidade": 17
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "copy_task",
+   "linha": 2726,
+   "complexidade": 15
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "change_user_org_role",
+   "linha": 630,
+   "complexidade": 14
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "TaskSerializer::validate",
+   "linha": 262,
+   "complexidade": 12
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_milestone",
+   "linha": 1336,
+   "complexidade": 12
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_task_assign_permission",
+   "linha": 148,
+   "complexidade": 11
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "my_work",
+   "linha": 2042,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_item_for_comment",
+   "linha": 2099,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "milestone_state",
+   "linha": 184,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "invite_user",
+   "linha": 409,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_reschedule",
+   "linha": 1990,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "MilestoneSerializer::validate",
+   "linha": 221,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "goal_status",
+   "linha": 231,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "sprint_status",
+   "linha": 273,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_milestone",
+   "linha": 1263,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_task_status_permission",
+   "linha": 109,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "InviteSerializer::validate_project_roles",
+   "linha": 102,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "TaskRescheduleSerializer::validate_tasks",
+   "linha": 339,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "elapsed_fraction",
+   "linha": 47,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_user",
+   "linha": 693,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "PasswordRuleValidator::validate",
+   "linha": 42,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_task_edit_permission",
+   "linha": 90,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_task_sprint_permission",
+   "linha": 183,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_task_delete_permission",
+   "linha": 202,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_check_item_dates_within_project",
+   "linha": 277,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "activate",
+   "linha": 539,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_profile",
+   "linha": 749,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_goal",
+   "linha": 1169,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "add_task_dependency",
+   "linha": 1757,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_list",
+   "linha": 1898,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_schedule",
+   "linha": 1959,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_comment",
+   "linha": 2192,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "add_milestone_to_sprint",
+   "linha": 2689,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "get_project_or_404",
+   "linha": 33,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "ProjectSerializer::validate",
+   "linha": 141,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "GoalSerializer::validate",
+   "linha": 194,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "SprintSerializer::validate",
+   "linha": 426,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "user_can_receive_tasks",
+   "linha": 403,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_project_or_404",
+   "linha": 126,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_goal",
+   "linha": 1233,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_milestone",
+   "linha": 1384,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_task",
+   "linha": 1726,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_hierarchy",
+   "linha": 1932,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_comment",
+   "linha": 2123,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "transfer_sprint_tasks",
+   "linha": 2634,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "UserManager::create_user",
+   "linha": 73,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_project_access",
+   "linha": 50,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "_serialize",
+   "linha": 459,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "unassign_tasks_from_user",
+   "linha": 516,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_send_invitation_email",
+   "linha": 308,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "login",
+   "linha": 380,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "remove_participant",
+   "linha": 1040,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_goal",
+   "linha": 1101,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "mark_goal_not_achieved",
+   "linha": 1203,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "remove_task_dependency",
+   "linha": 1798,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_comment",
+   "linha": 2165,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_status",
+   "linha": 2502,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "UserManager::create_superuser",
+   "linha": 85,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Project::clean",
+   "linha": 270,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_comment_delete_permission",
+   "linha": 221,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "validate_date_range",
+   "linha": 38,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "TaskCreateSerializer::validate",
+   "linha": 299,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "goal_is_achieved",
+   "linha": 133,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "task_progress",
+   "linha": 167,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "effective_project_role",
+   "linha": 424,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "record_comment_event",
+   "linha": 481,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_task_to_dict",
+   "linha": 168,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_milestone_to_dict",
+   "linha": 196,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "setup",
+   "linha": 332,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_projects",
+   "linha": 828,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "add_participant",
+   "linha": 965,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "change_participant_role",
+   "linha": 1004,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "project_summary",
+   "linha": 2238,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_status",
+   "linha": 2386,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "update_sprint",
+   "linha": 2582,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_sprint",
+   "linha": 2612,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "main/authentication.py",
+   "funcao": "VersionedJWTAuthentication::get_user",
+   "linha": 38,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/exceptions.py",
+   "funcao": "ApiError::__init__",
+   "linha": 26,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "PasswordRuleValidator::get_password_validation_error",
+   "linha": 54,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "TaskStatus::create_initial_statuses",
+   "linha": 344,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::is_unfinished",
+   "linha": 520,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_org_admin",
+   "linha": 16,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_active_user",
+   "linha": 24,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_project_manager",
+   "linha": 62,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/permissions.py",
+   "funcao": "require_collaborator_or_manager",
+   "linha": 74,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/serializers.py",
+   "funcao": "validate_password",
+   "linha": 27,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "progress_of_task_set",
+   "linha": 93,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "milestone_is_completed",
+   "linha": 109,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "sprint_indicators",
+   "linha": 306,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "next_sequential_id",
+   "linha": 497,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_goal_or_404",
+   "linha": 136,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_milestone_or_404",
+   "linha": 144,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_task_or_404",
+   "linha": 152,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_get_sprint_or_404",
+   "linha": 160,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_goal_to_dict",
+   "linha": 217,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_comment_to_dict",
+   "linha": 252,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_history_to_dict",
+   "linha": 265,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_check_sprint_overlap",
+   "linha": 294,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "cancel_invitation",
+   "linha": 516,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "leave_project",
+   "linha": 1072,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_goal",
+   "linha": 1157,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_milestones",
+   "linha": 1311,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_milestone",
+   "linha": 1324,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_tasks",
+   "linha": 1506,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_task",
+   "linha": 1519,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "task_history",
+   "linha": 2221,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "goals_milestones_view",
+   "linha": 2337,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_sprint",
+   "linha": 2567,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "main/authentication.py",
+   "funcao": "VersionedAccessToken::for_user",
+   "linha": 23,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "PasswordRuleValidator::__init__",
+   "linha": 39,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "password_is_valid",
+   "linha": 62,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::__str__",
+   "linha": 144,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::is_admin",
+   "linha": 147,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::is_member",
+   "linha": 151,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::can_login",
+   "linha": 155,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::is_deleted",
+   "linha": 159,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "User::natural_key",
+   "linha": 163,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "AnonymousUser::is_admin",
+   "linha": 175,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "AnonymousUser::is_authenticated",
+   "linha": 179,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Organization::__str__",
+   "linha": 199,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Invitation::__str__",
+   "linha": 235,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Project::__str__",
+   "linha": 267,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "ProjectParticipant::__str__",
+   "linha": 303,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "TaskStatus::__str__",
+   "linha": 341,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "TaskStatus::default_of",
+   "linha": 365,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Goal::__str__",
+   "linha": 398,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Milestone::project",
+   "linha": 430,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Milestone::__str__",
+   "linha": 434,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::project",
+   "linha": 504,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::is_subtask",
+   "linha": 508,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::is_completed",
+   "linha": 512,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::is_cancelled",
+   "linha": 516,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Task::__str__",
+   "linha": 524,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "TaskDependency::__str__",
+   "linha": 547,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Comment::__str__",
+   "linha": 574,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "TaskHistory::__str__",
+   "linha": 600,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "Sprint::__str__",
+   "linha": 622,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/models.py",
+   "funcao": "SprintTransfer::__str__",
+   "linha": 652,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "today",
+   "linha": 32,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "date_has_arrived",
+   "linha": 37,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "date_has_passed",
+   "linha": 42,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "round_percent",
+   "linha": 70,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "counted_tasks_of_milestone",
+   "linha": 78,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "milestone_progress",
+   "linha": 105,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "goal_progress",
+   "linha": 120,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "project_progress",
+   "linha": 155,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "sprint_tasks",
+   "linha": 264,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "sprint_progress",
+   "linha": 269,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "record_history",
+   "linha": 442,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "record_task_creation",
+   "linha": 470,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/services.py",
+   "funcao": "clear_owners_for_user",
+   "linha": 542,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_IgnoreInvalidTokenAuthentication::authenticate",
+   "linha": 118,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "_sprint_to_dict",
+   "linha": 239,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_invitations",
+   "linha": 492,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_users",
+   "linha": 608,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_profile",
+   "linha": 733,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_project",
+   "linha": 794,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "get_project",
+   "linha": 854,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "delete_project",
+   "linha": 929,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_participants",
+   "linha": 943,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_goals",
+   "linha": 1147,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_comments",
+   "linha": 2153,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_statuses",
+   "linha": 2364,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "create_sprint",
+   "linha": 2533,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "main/views.py",
+   "funcao": "list_sprints",
+   "linha": 2557,
+   "complexidade": 0
+  }
+ ]
+}

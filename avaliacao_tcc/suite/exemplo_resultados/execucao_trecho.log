@@ -1,0 +1,400 @@
+====================================================================================================
+[DB] CONSULTAS — leituras com 3 e 6 blocos
+     Base: metodologia, Q6 (descritiva)
+     Teste:     test_CONSULTAS_crescimento
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  MEDIDA    consultas, consultas repetidas, linhas lidas e valores da resposta de cada leitura com N e 2N blocos
+
+PREPARO (128 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/7f4cb4cf0a003f0b583c4a2e258fd1d064e52d22/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/bcdf37325cfba0283ac2491da5cf51114b5b6627/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P11  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P12  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P13  criar_sprint               por Admin          POST   /api/projects/1/sprints/  → 201   14 consultas
+  P14  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P15  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P16  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P17  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P18  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/2/  → 200   26 consultas
+  P19  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P20  mudar_status_tarefa        por Admin          PATCH  /api/tasks/3/  → 200   19 consultas
+  P21  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/3/  → 200   26 consultas
+  P22  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P23  comentar_tarefa            por colaborador    POST   /api/tasks/2/comments/  → 201   8 consultas
+  P24  comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P25  editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P26  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P27  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P28  mudar_status_tarefa        por Admin          PATCH  /api/tasks/6/  → 200   19 consultas
+  P29  criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P30  listar_status              por Admin          GET    /api/projects/2/statuses/  → 200   5 consultas
+  P31  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P32  ativar_convite             por anônimo        POST   /api/activate/d06fd684f1e9708a61f2e21fd5bf68bf1da131c0/  → 200   9 consultas
+  P33  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P34  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P35  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P36  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P37  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/7/  → 200   26 consultas
+  P38  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P39  mudar_status_tarefa        por Admin          PATCH  /api/tasks/8/  → 200   19 consultas
+  P40  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/8/  → 200   26 consultas
+  P41  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P42  comentar_tarefa            por colaborador    POST   /api/tasks/7/comments/  → 201   8 consultas
+  P43  comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P44  editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P45  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P46  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P47  mudar_status_tarefa        por Admin          PATCH  /api/tasks/11/  → 200   19 consultas
+  P48  criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P49  listar_status              por Admin          GET    /api/projects/3/statuses/  → 200   5 consultas
+  P50  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P51  ativar_convite             por anônimo        POST   /api/activate/7561fed18aeec54c3631a29e0547fa2286937743/  → 200   9 consultas
+  P52  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P53  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P54  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P55  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P56  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/12/  → 200   26 consultas
+  P57  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P58  mudar_status_tarefa        por Admin          PATCH  /api/tasks/13/  → 200   19 consultas
+  P59  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/13/  → 200   26 consultas
+  P60  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P61  comentar_tarefa            por colaborador    POST   /api/tasks/12/comments/  → 201   8 consultas
+  P62  comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P63  editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P64  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P65  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P66  mudar_status_tarefa        por Admin          PATCH  /api/tasks/16/  → 200   19 consultas
+  P67  criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P68  listar_status              por Admin          GET    /api/projects/4/statuses/  → 200   5 consultas
+  P69  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P70  ativar_convite             por anônimo        POST   /api/activate/fdf839f4581d044a18d3962dd2bf7b5719ced66c/  → 200   9 consultas
+  P71  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P72  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P73  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P74  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P75  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/17/  → 200   26 consultas
+  P76  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P77  mudar_status_tarefa        por Admin          PATCH  /api/tasks/18/  → 200   19 consultas
+  P78  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/18/  → 200   26 consultas
+  P79  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P80  comentar_tarefa            por colaborador    POST   /api/tasks/17/comments/  → 201   8 consultas
+  P81  comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P82  editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P83  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P84  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P85  mudar_status_tarefa        por Admin          PATCH  /api/tasks/21/  → 200   19 consultas
+  P86  criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P87  listar_status              por Admin          GET    /api/projects/5/statuses/  → 200   5 consultas
+  P88  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P89  ativar_convite             por anônimo        POST   /api/activate/9a2072e6e40f0a6175df10d4d0953d1a789a272f/  → 200   9 consultas
+  P90  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P91  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P92  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P93  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P94  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/22/  → 200   26 consultas
+  P95  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P96  mudar_status_tarefa        por Admin          PATCH  /api/tasks/23/  → 200   19 consultas
+  P97  definir_sprint_tarefa      por Admin          PATCH  /api/tasks/23/  → 200   26 consultas
+  P98  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P99  comentar_tarefa            por colaborador    POST   /api/tasks/22/comments/  → 201   8 consultas
+  P100 comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P101 editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P102 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P103 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P104 mudar_status_tarefa        por Admin          PATCH  /api/tasks/26/  → 200   19 consultas
+  P105 criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P106 listar_status              por Admin          GET    /api/projects/6/statuses/  → 200   5 consultas
+  P107 convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P108 ativar_convite             por anônimo        POST   /api/activate/c8303c982e4d741bb106f465147baafb4ab21d76/  → 200   9 consultas
+  P109 listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P110 criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P111 criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P112 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P113 definir_sprint_tarefa      por Admin          PATCH  /api/tasks/27/  → 200   26 consultas
+  P114 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P115 mudar_status_tarefa        por Admin          PATCH  /api/tasks/28/  → 200   19 consultas
+  P116 definir_sprint_tarefa      por Admin          PATCH  /api/tasks/28/  → 200   26 consultas
+  P117 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   19 consultas
+  P118 comentar_tarefa            por colaborador    POST   /api/tasks/27/comments/  → 201   8 consultas
+  P119 comentar_tarefa            por gerente        POST   /api/tasks/1/comments/  → 201   8 consultas
+  P120 editar_tarefa              por gerente        PATCH  /api/tasks/1/  → 200   17 consultas
+  P121 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P122 criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P123 mudar_status_tarefa        por Admin          PATCH  /api/tasks/31/  → 200   19 consultas
+  P124 criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P125 listar_status              por Admin          GET    /api/projects/7/statuses/  → 200   5 consultas
+  P126 convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P127 ativar_convite             por anônimo        POST   /api/activate/f63ea6a3bf4827326614f777a6775d212a7aed26/  → 200   9 consultas
+  P128 listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+
+AÇÃO (36 requisições)
+  A1   listar_projetos            por Admin          GET    /api/projects/  → 200   4 consultas
+  A2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  A3   metas_e_marcos             por gerente        GET    /api/projects/1/overview/  → 200   50 consultas
+  A4   kanban                     por gerente        GET    /api/projects/1/board/?group_by=status  → 200   20 consultas
+  A5   kanban                     por gerente        GET    /api/projects/1/board/?group_by=assignee  → 200   19 consultas
+  A6   kanban                     por gerente        GET    /api/projects/1/board/?group_by=sprint  → 200   19 consultas
+  A7   lista                      por gerente        GET    /api/projects/1/list/  → 200   19 consultas
+  A8   hierarquia                 por gerente        GET    /api/projects/1/tree/  → 200   22 consultas
+  A9   cronograma                 por gerente        GET    /api/projects/1/schedule/  → 200   19 consultas
+  A10  resumo                     por gerente        GET    /api/projects/1/summary/  → 200   35 consultas
+  A11  minhas_demandas            por colaborador    GET    /api/projects/1/my-work/  → 200   6 consultas
+  A12  listar_status              por gerente        GET    /api/projects/1/statuses/  → 200   6 consultas
+  A13  ver_sprint                 por gerente        GET    /api/sprints/1/  → 200   14 consultas
+  A14  historico_tarefa           por gerente        GET    /api/tasks/1/history/  → 200   7 consultas
+  A15  listar_comentarios_tarefa  por gerente        GET    /api/tasks/1/comments/  → 200   10 consultas
+  A16  ver_projeto                por gerente        GET    /api/projects/1/  → 200   7 consultas
+  A17  ver_meta                   por gerente        GET    /api/goals/1/  → 200   11 consultas
+  A18  ver_marco                  por gerente        GET    /api/milestones/1/  → 200   12 consultas
+  A19  listar_projetos            por Admin          GET    /api/projects/  → 200   4 consultas
+  A20  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  A21  metas_e_marcos             por gerente        GET    /api/projects/1/overview/  → 200   83 consultas
+  A22  kanban                     por gerente        GET    /api/projects/1/board/?group_by=status  → 200   32 consultas
+  A23  kanban                     por gerente        GET    /api/projects/1/board/?group_by=assignee  → 200   31 consultas
+  A24  kanban                     por gerente        GET    /api/projects/1/board/?group_by=sprint  → 200   31 consultas
+  A25  lista                      por gerente        GET    /api/projects/1/list/  → 200   31 consultas
+  A26  hierarquia                 por gerente        GET    /api/projects/1/tree/  → 200   37 consultas
+  A27  cronograma                 por gerente        GET    /api/projects/1/schedule/  → 200   31 consultas
+  A28  resumo                     por gerente        GET    /api/projects/1/summary/  → 200   47 consultas
+  A29  minhas_demandas            por colaborador    GET    /api/projects/1/my-work/  → 200   6 consultas
+  A30  listar_status              por gerente        GET    /api/projects/1/statuses/  → 200   6 consultas
+  A31  ver_sprint                 por gerente        GET    /api/sprints/1/  → 200   14 consultas
+  A32  historico_tarefa           por gerente        GET    /api/tasks/1/history/  → 200   7 consultas
+  A33  listar_comentarios_tarefa  por gerente        GET    /api/tasks/1/comments/  → 200   13 consultas
+  A34  ver_projeto                por gerente        GET    /api/projects/1/  → 200   7 consultas
+  A35  ver_meta                   por gerente        GET    /api/goals/1/  → 200   11 consultas
+  A36  ver_marco                  por gerente        GET    /api/milestones/1/  → 200   12 consultas
+
+VERIFICAÇÕES
+  MEDIDA    OK      esperado: operações medidas                                    obtido: 18 de 18
+
+CONTRATO (H5)   164 respostas, 164 conformes
+RESULTADO       MEDIDO   (1 de 1 verificações)   1.74 s
+====================================================================================================
+====================================================================================================
+[DB] CONSULTAS — escritas com 3 e 6 itens afetados
+     Base: metodologia, Q6 (descritiva)
+     Teste:     test_CONSULTAS_escrita
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  MEDIDA    consultas e consultas repetidas de cada escrita com N e 2N itens afetados
+
+PREPARO (62 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/d5d3568f1fb05678563368c1ca8d991701cc772c/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/5d5be0847806d1faf1db86f9255911d3cf7f3a89/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P11  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P12  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P13  criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P14  listar_status              por Admin          GET    /api/projects/2/statuses/  → 200   5 consultas
+  P15  criar_meta                 por Admin          POST   /api/projects/2/goals/  → 201   10 consultas
+  P16  criar_marco                por Admin          POST   /api/projects/2/milestones/  → 201   11 consultas
+  P17  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P18  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P19  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P20  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P21  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P22  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P23  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P24  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P25  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P26  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P27  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P28  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P29  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P30  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P31  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P32  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P33  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P34  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P35  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P36  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P37  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P38  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P39  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P40  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P41  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P42  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P43  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P44  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P45  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P46  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P47  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P48  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P49  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P50  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P51  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   16 consultas
+  P52  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P53  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P54  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P55  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P56  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P57  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P58  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P59  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P60  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P61  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+  P62  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   15 consultas
+
+AÇÃO (8 requisições)
+  A1   reagendar                  por Admin          POST   /api/projects/1/schedule/  → 200   21 consultas
+  A2   reagendar                  por Admin          POST   /api/projects/1/schedule/  → 200   39 consultas
+  A3   copiar_tarefa              por Admin          POST   /api/tasks/10/copy/  → 201   35 consultas
+  A4   copiar_tarefa              por Admin          POST   /api/tasks/18/copy/  → 201   50 consultas
+  A5   mudar_status_tarefa        por Admin          PATCH  /api/tasks/32/  → 200   19 consultas
+  A6   mudar_status_tarefa        por Admin          PATCH  /api/tasks/35/  → 200   19 consultas
+  A7   excluir_marco              por Admin          DELETE /api/milestones/9/?confirm=true  → 204   13 consultas
+  A8   excluir_marco              por Admin          DELETE /api/milestones/10/?confirm=true  → 204   13 consultas
+
+VERIFICAÇÕES
+  MEDIDA    OK      esperado: operações medidas                                    obtido: 4 de 4
+
+CONTRATO (H5)   70 respostas, 70 conformes
+RESULTADO       MEDIDO   (1 de 1 verificações)   0.62 s
+====================================================================================================
+====================================================================================================
+[ENTRADA] criar_projeto — corpo_vazio
+     Base: contrato da API (400/404 para entrada inválida) e tolerância a falhas
+     Teste:     test_ENTRADA[criar_projeto-corpo_vazio]
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  RECUSA    a entrada inválida é recusada com 4xx (nunca 5xx)
+
+PREPARO (17 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/bd89ff125fe188dd4258001695e9d7ddf2685730/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/9cdf3ad720feeb7c82e4f9b35285bcadd8f1f6c3/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P11  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P12  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P13  convidar                   por Admin          POST   /api/invitations/  → 201   7 consultas
+  P14  ativar_convite             por anônimo        POST   /api/activate/61309fdc8ed2aa38d317d6979a4379ae026a5127/  → 200   7 consultas
+  P15  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P16  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P17  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+
+AÇÃO (1 requisição)
+  A1   criar_projeto              por Admin          POST   /api/projects/  → 400   4 consultas
+         espera: validation_error
+
+VERIFICAÇÕES
+  RECUSA    OK      esperado: recusada (4xx)                                       obtido: 400 → classificação: recusada
+
+CONTRATO (H5)   18 respostas, 18 conformes
+RESULTADO       APROVADO   (1 de 1 verificações)   0.08 s
+====================================================================================================
+====================================================================================================
+[ENTRADA] criar_meta — corpo_vazio
+     Base: contrato da API (400/404 para entrada inválida) e tolerância a falhas
+     Teste:     test_ENTRADA[criar_meta-corpo_vazio]
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  RECUSA    a entrada inválida é recusada com 4xx (nunca 5xx)
+
+PREPARO (17 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/ec94bd54b6955be4ac194610c241d5a26fef4a7d/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/65da97d73b9c86a4268ebe28af3624a7565dc6d9/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P11  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P12  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P13  convidar                   por Admin          POST   /api/invitations/  → 201   7 consultas
+  P14  ativar_convite             por anônimo        POST   /api/activate/70cb682572ddc57d9490f3ecbff7562b4dd05ed7/  → 200   7 consultas
+  P15  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P16  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P17  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+
+AÇÃO (1 requisição)
+  A1   criar_meta                 por gerente        POST   /api/projects/1/goals/  → 400   6 consultas
+         espera: validation_error
+
+VERIFICAÇÕES
+  RECUSA    OK      esperado: recusada (4xx)                                       obtido: 400 → classificação: recusada
+
+CONTRATO (H5)   18 respostas, 18 conformes
+RESULTADO       APROVADO   (1 de 1 verificações)   0.08 s
+====================================================================================================
+====================================================================================================
+[ENTRADA] criar_marco — corpo_vazio
+     Base: contrato da API (400/404 para entrada inválida) e tolerância a falhas
+     Teste:     test_ENTRADA[criar_marco-corpo_vazio]
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  RECUSA    a entrada inválida é recusada com 4xx (nunca 5xx)
+
+PREPARO (17 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/ace6c29559a07688219598e1b65a5662ee2375a2/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/9f17883e995d455611c1163971d0777d03c8b212/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P11  criar_meta                 por Admin          POST   /api/projects/1/goals/  → 201   10 consultas
+  P12  criar_marco                por Admin          POST   /api/projects/1/milestones/  → 201   11 consultas
+  P13  convidar                   por Admin          POST   /api/invitations/  → 201   7 consultas
+  P14  ativar_convite             por anônimo        POST   /api/activate/bd7393885307045790fa707ae0726a9f112e9843/  → 200   7 consultas
+  P15  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P16  criar_tarefa               por Admin          POST   /api/projects/1/tasks/  → 201   17 consultas
+  P17  convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+
+AÇÃO (1 requisição)
+  A1   criar_marco                por gerente        POST   /api/projects/1/milestones/  → 400   6 consultas
+         espera: validation_error
+
+VERIFICAÇÕES
+  RECUSA    OK      esperado: recusada (4xx)                                       obtido: 400 → classificação: recusada
+
+CONTRATO (H5)   18 respostas, 18 conformes
+RESULTADO       APROVADO   (1 de 1 verificações)   0.08 s
+====================================================================================================
+====================================================================================================
+[ENTRADA] criar_tarefa — corpo_vazio
+     Base: contrato da API (400/404 para entrada inválida) e tolerância a falhas
+     Teste:     test_ENTRADA[criar_tarefa-corpo_vazio]
+----------------------------------------------------------------------------------------------------
+O QUE SERÁ TESTADO
+  RECUSA    a entrada inválida é recusada com 4xx (nunca 5xx)
+
+PREPARO (17 requisições)
+  P1   configurar                 por anônimo        POST   /api/setup/  → 201   6 consultas
+  P2   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P3   criar_projeto              por Admin          POST   /api/projects/  → 201   12 consultas
+  P4   listar_status              por Admin          GET    /api/projects/1/statuses/  → 200   5 consultas
+  P5   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P6   ativar_convite             por anônimo        POST   /api/activate/7e6f298549f0929c51ab33be01ab16c742b3d9db/  → 200   9 consultas
+  P7   listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas
+  P8   convidar                   por Admin          POST   /api/invitations/  → 201   8 consultas
+  P9   ativar_convite             por anônimo        POST   /api/activate/0f3e7a751a81252f2db6b5271d17d218a9593d34/  → 200   9 consultas
+  P10  listar_usuarios            por Admin          GET    /api/users/  → 200   4 consultas

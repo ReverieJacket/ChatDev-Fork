@@ -1,0 +1,4 @@
+﻿subcaracteristica;testes;nao_avaliados;avaliados;aprovados;reprovados;det_inconclusivos;det_erro_preparacao_ou_nao_implementado;det_erro_adaptador
+autenticidade;69;0;69;68;1;0;0;0
+confidencialidade;21;1;20;20;0;0;1;0
+integridade;96;8;88;86;2;5;3;0

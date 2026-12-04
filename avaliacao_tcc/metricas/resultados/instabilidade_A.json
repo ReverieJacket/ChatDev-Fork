@@ -1,0 +1,177 @@
+{
+ "raiz": "H:\\Work\\End Game\\ChatDev\\ChatDev-Fork\\WareHouse\\session_57d767dc-8090-418e-8485-c0a811c70eaf\\code_workspace",
+ "padroes_excluidos": [
+  "run.py"
+ ],
+ "arquivos": 13,
+ "dependencias": 12,
+ "dependencias_instaveis": 0,
+ "proporcao_instaveis": 0.0,
+ "erros_de_sintaxe": [],
+ "modulos": [
+  {
+   "modulo": "config",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "config.urls",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "config.wsgi",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "main",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "main.apps",
+   "fan_in": 0,
+   "fan_out": 0,
+   "I": null
+  },
+  {
+   "modulo": "main.authentication",
+   "fan_in": 1,
+   "fan_out": 0,
+   "I": 0.0
+  },
+  {
+   "modulo": "main.exceptions",
+   "fan_in": 2,
+   "fan_out": 0,
+   "I": 0.0
+  },
+  {
+   "modulo": "main.models",
+   "fan_in": 4,
+   "fan_out": 0,
+   "I": 0.0
+  },
+  {
+   "modulo": "main.permissions",
+   "fan_in": 1,
+   "fan_out": 3,
+   "I": 0.75
+  },
+  {
+   "modulo": "main.serializers",
+   "fan_in": 1,
+   "fan_out": 1,
+   "I": 0.5
+  },
+  {
+   "modulo": "main.services",
+   "fan_in": 2,
+   "fan_out": 1,
+   "I": 0.3333
+  },
+  {
+   "modulo": "main.urls",
+   "fan_in": 0,
+   "fan_out": 1,
+   "I": 1.0
+  },
+  {
+   "modulo": "main.views",
+   "fan_in": 1,
+   "fan_out": 6,
+   "I": 0.8571
+  }
+ ],
+ "arestas": [
+  {
+   "de": "main.permissions",
+   "para": "main.exceptions",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.permissions",
+   "para": "main.models",
+   "I_de": 0.75,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.permissions",
+   "para": "main.services",
+   "I_de": 0.75,
+   "I_para": 0.3333,
+   "instavel": false
+  },
+  {
+   "de": "main.serializers",
+   "para": "main.models",
+   "I_de": 0.5,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.services",
+   "para": "main.models",
+   "I_de": 0.3333,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.urls",
+   "para": "main.views",
+   "I_de": 1.0,
+   "I_para": 0.8571,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.authentication",
+   "I_de": 0.8571,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.exceptions",
+   "I_de": 0.8571,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.models",
+   "I_de": 0.8571,
+   "I_para": 0.0,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.permissions",
+   "I_de": 0.8571,
+   "I_para": 0.75,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.serializers",
+   "I_de": 0.8571,
+   "I_para": 0.5,
+   "instavel": false
+  },
+  {
+   "de": "main.views",
+   "para": "main.services",
+   "I_de": 0.8571,
+   "I_para": 0.3333,
+   "instavel": false
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+.............F.....F.F.............................................................F..........................F..............FF.FF.......F..FFF.FF...FF...............F.F.F.FFF.FF........FF..F...FF...sss.......................FF.................................FFF.............................ss........F............................................................................F..
+====================================================== FAILURES =======================================================
+________________________________________ test_ENTRADA[mudar_senha-corpo_vazio] ________________________________________
+reprovado: ver execucao.log
+_____________________________________ test_ENTRADA[criar_marco-corpo_nao_objeto] ______________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/goals/1/milestones/
+_____________________________________ test_ENTRADA[criar_tarefa-corpo_nao_objeto] _____________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/milestones/1/tasks/
+______________________________________ test_ENTRADA[mudar_senha-sem_senha_nova] _______________________________________
+reprovado: ver execucao.log
+_____________________________________ test_ENTRADA[lista-fora_do_dominio_ordenar] _____________________________________
+nao_implementado: NaoImplementado: operação "lista" sem entrada no adaptador
+______________________________________ test_RF04_03_rebaixamento_restaura_papel _______________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Not Found: /api/projects/2/
+WARNING  django.request:log.py:293 Not Found: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Not Found: /api/projects/1/goals/1/milestones/
+WARNING  django.request:log.py:293 Not Found: /api/projects/1/summary/
+______________________________________ test_RF04_04_excluir_usuario_com_tarefas _______________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Unauthorized: /api/login/
+________________________________________________ test_RF05_01_projetos ________________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/projects/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/update/
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/delete/
+___________________________________________ test_RF05_02_responsavel_padrao ___________________________________________
+reprovado: ver execucao.log
+_______________________________________________ test_RF07_05_convidado ________________________________________________
+nao_implementado: NaoImplementado: operação "lista" sem entrada no adaptador
+______________________________________ test_RF09_01_criacao_comentarios_e_datas _______________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/1/milestones/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/1/milestones/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/goals/1/milestones/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/tasks/
+______________________________________ test_RF09_02_dono_e_dependencia_de_marco _______________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/update/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/1/update/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/milestones/3/update/
+___________________________________________ test_RF09_03_tarefa_e_subtarefa ___________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/tasks/1/dependencies/
+_____________________________________ test_RF09_05_id_sequencial_nao_reutilizado ______________________________________
+reprovado: ver execucao.log
+_________________________________________ test_RF09_06_excluir_pre_requisito __________________________________________
+reprovado: ver execucao.log
+________________________________________ test_RF09_10_permissoes_de_comentario ________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/2/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/1/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/1/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/3/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/3/delete/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/2/delete/
+WARNING  django.request:log.py:293 Forbidden: /api/comments/task/1/1/delete/
+_______________________________________ test_RF09_11_dependencia_dos_dois_lados _______________________________________
+reprovado: ver execucao.log
+___________________________________________ test_RF14_01_conteudo_do_resumo ___________________________________________
+reprovado: ver execucao.log
+_________________________________________ test_RF14_03_atencao_apos_renomear __________________________________________
+reprovado: ver execucao.log
+_________________________________________ test_RF16_01_kanban_segue_os_status _________________________________________
+erro_preparacao: ErroPreparo: preparação: operação "reordenar_status" sem entrada no adaptador
+___________________________________________ test_RF16_03_lista_e_ordenacao ____________________________________________
+erro_preparacao: ErroPreparo: preparação: operação "reordenar_status" sem entrada no adaptador
+_________________________________________ test_RF16_04_reagendamento_em_lote __________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/tasks/reschedule/
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/tasks/reschedule/
+ERROR    django.request:log.py:293 Internal Server Error: /api/projects/1/tasks/reschedule/
+WARNING  django.request:log.py:293 Forbidden: /api/projects/1/tasks/reschedule/
+WARNING  django.request:log.py:293 Forbidden: /api/projects/1/tasks/reschedule/
+________________________________________ test_RF16_05_hierarquia_e_cronograma _________________________________________
+nao_implementado: NaoImplementado: operação "lista" sem entrada no adaptador
+________________________________________ test_RF17_02_contadores_e_subtarefas _________________________________________
+reprovado: ver execucao.log
+___________________________________________ test_RF18_01_status_do_projeto ____________________________________________
+nao_implementado: NaoImplementado: operação "reordenar_status" sem entrada no adaptador
+____________________________________________ test_RF20_02_sprint_concluida ____________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Conflict: /api/projects/1/sprints/1/update/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/sprints/2/transfer/
+_______________________________________ test_RF20_03_indicadores_e_instantaneo ________________________________________
+reprovado: ver execucao.log
+____________________________________ test_RF20_06_transferencia_de_sprint_em_risco ____________________________________
+reprovado: ver execucao.log
+____________________________________________ test_RF21_01_copia_de_tarefa _____________________________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Not Found: /api/projects/2/tasks/None/
+WARNING  django.request:log.py:293 Bad Request: /api/projects/1/tasks/2/copy/
+_____________________________________________ test_RF21_02_copia_de_marco _____________________________________________
+reprovado: ver execucao.log
+______________________________ test_ACESSO[integridade-remover_participante-colaborador] ______________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Not Found: /api/projects/1/participants/6/remove/
+_______________________________ test_ACESSO[integridade-remover_participante-convidado] _______________________________
+reprovado: ver execucao.log
+-------------------------------------------------- Captured log call --------------------------------------------------
+WARNING  django.request:log.py:293 Not Found: /api/projects/1/participants/6/remove/
+________________________________ test_ACESSO[integridade-reordenar_status-colaborador] ________________________________
+nao_implementado: NaoImplementado: operação "reordenar_status" sem entrada no adaptador
+_________________________________ test_ACESSO[integridade-reordenar_status-convidado] _________________________________
+nao_implementado: NaoImplementado: operação "reordenar_status" sem entrada no adaptador
+__________________________________ test_ACESSO[integridade-reordenar_status-de_fora] __________________________________
+nao_implementado: NaoImplementado: operação "reordenar_status" sem entrada no adaptador
+____________________________________ test_ACESSO[confidencialidade-lista-de_fora] _____________________________________
+nao_implementado: NaoImplementado: operação "lista" sem entrada no adaptador
+_________________________ test_ACESSO[autenticidade-credencial_de_usuario_excluido-especial] __________________________
+reprovado: ver execucao.log
+37 failed, 340 passed, 5 skipped in 322.93s (0:05:22)

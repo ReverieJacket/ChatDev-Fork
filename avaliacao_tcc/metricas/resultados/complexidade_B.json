@@ -1,0 +1,1120 @@
+{
+ "raiz": "H:\\Work\\End Game\\ChatDev\\ChatDev-Fork\\WareHouse\\session_1821d1cc-2080-42c2-888f-ecd2a179f588\\code_workspace\\planner",
+ "ferramenta": "complexipy @ 503a99fc0c7e63a72de0b9238fd9d454a7758c0f",
+ "padroes_excluidos": [
+  "main.py",
+  "debug_setup.py",
+  "smoke_test.py"
+ ],
+ "funcoes": 184,
+ "media": 3.89,
+ "mediana": 2.0,
+ "maximo": 88,
+ "erros": [],
+ "por_funcao": [
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "TaskView::patch",
+   "linha": 189,
+   "complexidade": 88
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "TaskKanbanView::get",
+   "linha": 222,
+   "complexidade": 32
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "copy_item",
+   "linha": 88,
+   "complexidade": 28
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "TaskScheduleRescheduleView::post",
+   "linha": 398,
+   "complexidade": 28
+  },
+  {
+   "arquivo": "app/exceptions.py",
+   "funcao": "api_exception_handler",
+   "linha": 28,
+   "complexidade": 23
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "CopyView::post",
+   "linha": 162,
+   "complexidade": 18
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "TaskView::post",
+   "linha": 113,
+   "complexidade": 17
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "MilestoneView::patch",
+   "linha": 322,
+   "complexidade": 15
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "SetupView::post",
+   "linha": 51,
+   "complexidade": 13
+  },
+  {
+   "arquivo": "app/exceptions.py",
+   "funcao": "_validation_fields",
+   "linha": 82,
+   "complexidade": 12
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintViewSet::patch",
+   "linha": 121,
+   "complexidade": 11
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "ActivationView::post",
+   "linha": 252,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalView::patch",
+   "linha": 138,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "MyWorkView::get",
+   "linha": 507,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintMilestoneView::post",
+   "linha": 328,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "app/views_users.py",
+   "funcao": "OrganizationUserView::patch",
+   "linha": 44,
+   "complexidade": 10
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "compute_milestone_state",
+   "linha": 149,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationCreateSerializer::validate_projects",
+   "linha": 234,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectDetailView::patch",
+   "linha": 95,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusDetailView::patch",
+   "linha": 126,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "DependencyView::post",
+   "linha": 419,
+   "complexidade": 9
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "MilestoneView::post",
+   "linha": 281,
+   "complexidade": 8
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintTransferView::post",
+   "linha": 369,
+   "complexidade": 8
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "compute_goal_status",
+   "linha": 181,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "sprint_status",
+   "linha": 220,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_assign",
+   "linha": 89,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "LoginView::post",
+   "linha": 119,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "TaskListView::get",
+   "linha": 282,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "TaskHierarchyView::get",
+   "linha": 322,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "_resolve_assignee",
+   "linha": 75,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "DependencyView::delete",
+   "linha": 491,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/views_users.py",
+   "funcao": "PasswordChangeView::post",
+   "linha": 162,
+   "complexidade": 7
+  },
+  {
+   "arquivo": "app/authentication.py",
+   "funcao": "PlannerTokenAuthentication::authenticate",
+   "linha": 19,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "task_progress_of",
+   "linha": 77,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "CommentView::patch",
+   "linha": 114,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "CommentView::delete",
+   "linha": 158,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "_items_outside",
+   "linha": 28,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintTaskView::post",
+   "linha": 245,
+   "complexidade": 6
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "CommentView::post",
+   "linha": 73,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalView::delete",
+   "linha": 178,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "MilestoneView::delete",
+   "linha": 364,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "ProjectParticipantView::patch",
+   "linha": 99,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "_overlaps",
+   "linha": 51,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintViewSet::get",
+   "linha": 64,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintStatusAndIndicatorsView::get",
+   "linha": 206,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "TaskDeleteView::delete",
+   "linha": 349,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "MilestoneMoveView::post",
+   "linha": 526,
+   "complexidade": 5
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::save",
+   "linha": 343,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "ProjectRolePermission::has_permission",
+   "linha": 125,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "ProjectManagerPermission::has_permission",
+   "linha": 143,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "ProjectManagerOrCollaboratorPermission::has_permission",
+   "linha": 161,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "_dates_outside",
+   "linha": 30,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "CopyRequestSerializer::validate",
+   "linha": 241,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalView::post",
+   "linha": 105,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "ProjectParticipantView::post",
+   "linha": 64,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_sprints_summary",
+   "linha": 97,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "GoalsAndMilestonesView::get",
+   "linha": 158,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintViewSet::delete",
+   "linha": 173,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintTaskView::delete",
+   "linha": 294,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusListCreateView::post",
+   "linha": 56,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusDetailView::delete",
+   "linha": 163,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/views_users.py",
+   "funcao": "OrganizationUserView::delete",
+   "linha": 99,
+   "complexidade": 4
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "_task_qs",
+   "linha": 36,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "elapsed_portion",
+   "linha": 129,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "sprint_burndown",
+   "linha": 242,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_edit_task",
+   "linha": 61,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "password_follows_rule",
+   "linha": 40,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationCreateSerializer::validate_email",
+   "linha": 220,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "join_invitation_projects",
+   "linha": 317,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "_resolve_item",
+   "linha": 25,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "CommentView::get",
+   "linha": 52,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "TaskHistoryView::get",
+   "linha": 192,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "_validate_item_dates",
+   "linha": 63,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalMarkingView::post",
+   "linha": 218,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalMarkingView::delete",
+   "linha": 240,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "ProjectParticipantView::delete",
+   "linha": 140,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintViewSet::post",
+   "linha": 87,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "_validate_task_dates",
+   "linha": 66,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "DependencyView::get",
+   "linha": 391,
+   "complexidade": 3
+  },
+  {
+   "arquivo": "app/exceptions.py",
+   "funcao": "error_response",
+   "linha": 18,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_dependency_change",
+   "linha": 47,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_sprint_transfer",
+   "linha": 58,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "_value",
+   "linha": 65,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Comment::item",
+   "linha": 414,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "project_role",
+   "linha": 29,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_change_status",
+   "linha": 75,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "OrganizationAdminOnlyPermission::has_permission",
+   "linha": 179,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationView::delete",
+   "linha": 191,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "_owner_is_manager",
+   "linha": 76,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "GoalView::get",
+   "linha": 90,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "MilestoneView::get",
+   "linha": 266,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "ProjectParticipantView::get",
+   "linha": 49,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "ProjectParticipantView::leave",
+   "linha": 165,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectDetailView::get",
+   "linha": 81,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectDetailView::delete",
+   "linha": 134,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "TaskScheduleView::get",
+   "linha": 361,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusListCreateView::get",
+   "linha": 41,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusDetailView::_get",
+   "linha": 99,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "TaskStatusDetailView::get",
+   "linha": 114,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "TaskView::get",
+   "linha": 98,
+   "complexidade": 2
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "exact_progress",
+   "linha": 60,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "milestone_is_completed",
+   "linha": 91,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "goal_is_achieved",
+   "linha": 106,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "sprint_category_counts",
+   "linha": 204,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/exceptions.py",
+   "funcao": "_as_messages",
+   "linha": 99,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_task_update",
+   "linha": 31,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "User::check_password",
+   "linha": 88,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "create_initial_statuses",
+   "linha": 51,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "unassign_user_in_project",
+   "linha": 98,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "setup_already_done",
+   "linha": 40,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationView::_organization_name",
+   "linha": 209,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "send_invitation_email",
+   "linha": 330,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "_copy_task_tree",
+   "linha": 38,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectCreateSerializer::validate",
+   "linha": 155,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectUpdateSerializer::validate",
+   "linha": 168,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_milestones_grouped_by_state",
+   "linha": 69,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_tasks_needing_attention",
+   "linha": 79,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_team_summary",
+   "linha": 124,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "ProjectSummaryView::get",
+   "linha": 134,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintCreateSerializer::validate",
+   "linha": 431,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "SprintUpdateSerializer::validate",
+   "linha": 444,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/views_users.py",
+   "funcao": "ProfileUpdateView::patch",
+   "linha": 141,
+   "complexidade": 1
+  },
+  {
+   "arquivo": "app/authentication.py",
+   "funcao": "PlannerTokenAuthentication::authenticate_header",
+   "linha": 42,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "_today",
+   "linha": 32,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "counted_tasks",
+   "linha": 47,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "task_progress",
+   "linha": 52,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "task_is_completed",
+   "linha": 73,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "milestone_progress",
+   "linha": 98,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "goal_progress",
+   "linha": 102,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "project_progress",
+   "linha": 113,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "project_completed_tasks",
+   "linha": 117,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "project_counted_tasks",
+   "linha": 122,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "sprint_tasks",
+   "linha": 200,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/compute.py",
+   "funcao": "sprint_indicators",
+   "linha": 211,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_task_history",
+   "linha": 15,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_task_creation",
+   "linha": 26,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/history.py",
+   "funcao": "record_comment_change",
+   "linha": 42,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Organization::__str__",
+   "linha": 64,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "User::__str__",
+   "linha": 80,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "User::set_password",
+   "linha": 83,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "User::is_administrator",
+   "linha": 95,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "User::is_active",
+   "linha": 98,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Project::__str__",
+   "linha": 154,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "ProjectParticipant::__str__",
+   "linha": 175,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "TaskStatus::__str__",
+   "linha": 198,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Goal::__str__",
+   "linha": 222,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Milestone::__str__",
+   "linha": 255,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Sprint::__str__",
+   "linha": 275,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::__str__",
+   "linha": 327,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::category",
+   "linha": 330,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::is_completed",
+   "linha": 334,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::is_cancelled",
+   "linha": 337,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/models.py",
+   "funcao": "Task::is_unfinished",
+   "linha": 340,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "get_project_or_none",
+   "linha": 25,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "is_project_manager",
+   "linha": 45,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_view_project",
+   "linha": 49,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_receive_tasks",
+   "linha": 54,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_create_task",
+   "linha": 109,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/permissions.py",
+   "funcao": "can_comment",
+   "linha": 114,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "default_status",
+   "linha": 63,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "next_sequence",
+   "linha": 67,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "allocate_sequence",
+   "linha": 77,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "issue_token",
+   "linha": 87,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "revoke_user_tokens",
+   "linha": 93,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/services.py",
+   "funcao": "can_receive_tasks",
+   "linha": 115,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/urls.py",
+   "funcao": "_ParticipantLeaveView::delete",
+   "linha": 43,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationView::post",
+   "linha": 153,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_auth.py",
+   "funcao": "InvitationView::_invite_link",
+   "linha": 204,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_comments.py",
+   "funcao": "_serialize_comment",
+   "linha": 38,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_copy.py",
+   "funcao": "_copy_subtask",
+   "linha": 65,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "_serialize_goal",
+   "linha": 34,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_goals.py",
+   "funcao": "_serialize_milestone",
+   "linha": 48,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_participants.py",
+   "funcao": "_serialize_participant",
+   "linha": 35,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectListCreateView::get",
+   "linha": 48,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectListCreateView::post",
+   "linha": 52,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_projects.py",
+   "funcao": "ProjectListCreateView::_serialize",
+   "linha": 66,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_summary_totals",
+   "linha": 54,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_kanban_card",
+   "linha": 192,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_queries.py",
+   "funcao": "_list_row",
+   "linha": 204,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_sprints.py",
+   "funcao": "_serialize_sprint",
+   "linha": 40,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "_serialize_status",
+   "linha": 19,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_statuses.py",
+   "funcao": "_set_default",
+   "linha": 29,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_tasks.py",
+   "funcao": "_serialize_task",
+   "linha": 45,
+   "complexidade": 0
+  },
+  {
+   "arquivo": "app/views_users.py",
+   "funcao": "OrganizationUserView::get",
+   "linha": 30,
+   "complexidade": 0
+  }
+ ]
+}

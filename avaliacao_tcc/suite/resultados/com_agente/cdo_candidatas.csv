@@ -1,0 +1,814 @@
+﻿rf;nome_rf;rf_atendido;arquivo;funcao;linha_def;executada_nos_testes;implementa;caso;observacao
+RF01;Configuração inicial;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF01;Configuração inicial;sim;app/models.py;User.set_password;83;sim;não;2;genérica ou regra do preâmbulo
+RF01;Configuração inicial;sim;app/models.py;User.check_password;88;sim;não;2;genérica ou regra do preâmbulo
+RF01;Configuração inicial;sim;app/permissions.py;OrganizationAdminOnlyPermission.has_permission;179;sim;não;3;implementa só RF07
+RF01;Configuração inicial;sim;app/services.py;password_follows_rule;40;sim;não;3;implementa só RF02
+RF01;Configuração inicial;sim;app/services.py;issue_token;87;sim;não;3;implementa só RF03
+RF01;Configuração inicial;sim;app/views_auth.py;setup_already_done;40;sim;sim;direto;o corpo da função contém código deste RF
+RF01;Configuração inicial;sim;app/views_auth.py;SetupView.post;51;sim;sim;direto;o corpo da função contém código deste RF
+RF01;Configuração inicial;sim;app/views_auth.py;LoginView.post;119;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF03"
+RF01;Configuração inicial;sim;app/views_auth.py;InvitationView.post;153;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF01;Configuração inicial;sim;app/views_auth.py;InvitationView._invite_link;205;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF01;Configuração inicial;sim;app/views_auth.py;InvitationView._organization_name;210;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF01;Configuração inicial;sim;app/views_auth.py;InvitationCreateSerializer.validate_email;220;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02, RF04"
+RF01;Configuração inicial;sim;app/views_auth.py;InvitationCreateSerializer.validate_projects;234;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF01;Configuração inicial;sim;app/views_auth.py;send_invitation_email;330;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF01;Configuração inicial;sim;app/views_users.py;OrganizationUserView.get;30;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF04"
+RF02;Convite e ativação;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF02;Convite e ativação;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF02;Convite e ativação;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF02;Convite e ativação;não;app/exceptions.py;_validation_fields;82;sim;não;2;genérica ou regra do preâmbulo
+RF02;Convite e ativação;não;app/exceptions.py;_as_messages;99;sim;não;2;genérica ou regra do preâmbulo
+RF02;Convite e ativação;não;app/models.py;User.set_password;83;sim;não;2;genérica ou regra do preâmbulo
+RF02;Convite e ativação;não;app/permissions.py;OrganizationAdminOnlyPermission.has_permission;179;sim;não;3;implementa só RF07
+RF02;Convite e ativação;não;app/services.py;password_follows_rule;40;sim;sim;3;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/services.py;issue_token;87;sim;não;3;implementa só RF03
+RF02;Convite e ativação;não;app/views_auth.py;SetupView.post;51;não;sim;7;"acrescentada pela leitura do código; chama password_follows_rule, removida com este RF; retirar o RF altera esta função"
+RF02;Convite e ativação;não;app/views_auth.py;InvitationView.post;153;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;InvitationView.delete;191;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;InvitationView._invite_link;205;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;InvitationView._organization_name;210;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;InvitationCreateSerializer.validate_email;220;sim;sim;1;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;InvitationCreateSerializer.validate_projects;234;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;ActivationView.post;252;sim;sim;1;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;join_invitation_projects;317;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_auth.py;send_invitation_email;330;sim;sim;direto;o corpo da função contém código deste RF
+RF02;Convite e ativação;não;app/views_users.py;OrganizationUserView.get;30;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF04"
+RF02;Convite e ativação;não;app/views_users.py;PasswordChangeView.post;162;não;sim;7;"acrescentada pela leitura do código; chama password_follows_rule, removida com este RF; retirar o RF altera esta função"
+RF03;Autenticação;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;sim;3;o corpo da função contém código deste RF
+RF03;Autenticação;não;app/authentication.py;PlannerTokenAuthentication.authenticate_header;42;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF03;Autenticação;não;app/models.py;User.check_password;88;sim;não;2;genérica ou regra do preâmbulo
+RF03;Autenticação;não;app/models.py;User.is_active;98;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF03;Autenticação;não;app/services.py;issue_token;87;sim;sim;3;o corpo da função contém código deste RF
+RF03;Autenticação;não;app/services.py;revoke_user_tokens;93;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo AccessToken, removida com este RF; retirar o RF altera esta função"
+RF03;Autenticação;não;app/views_auth.py;SetupView.post;51;não;sim;7;"acrescentada pela leitura do código; chama issue_token, removida com este RF; retirar o RF altera esta função"
+RF03;Autenticação;não;app/views_auth.py;LoginView.post;119;sim;sim;direto;o corpo da função contém código deste RF
+RF03;Autenticação;não;app/views_auth.py;ActivationView.post;252;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo access_tokens, issue_token, removida com este RF; retirar o RF altera esta função"
+RF04;Usuários da organização;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF04;Usuários da organização;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;project_progress;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;project_completed_tasks;117;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;project_counted_tasks;122;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF04;Usuários da organização;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF04;Usuários da organização;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF04;Usuários da organização;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF04;Usuários da organização;não;app/compute.py;sprint_tasks;200;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/compute.py;sprint_category_counts;204;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/compute.py;sprint_indicators;211;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF20"
+RF04;Usuários da organização;não;app/compute.py;sprint_status;220;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11, RF20"
+RF04;Usuários da organização;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF04;Usuários da organização;não;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF04;Usuários da organização;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF04;Usuários da organização;não;app/models.py;User.check_password;88;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/models.py;User.is_administrator;95;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF04;Usuários da organização;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF04;Usuários da organização;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/permissions.py;can_receive_tasks;54;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/permissions.py;can_create_task;109;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/permissions.py;OrganizationAdminOnlyPermission.has_permission;179;sim;não;3;implementa só RF07
+RF04;Usuários da organização;não;app/services.py;default_status;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF04;Usuários da organização;não;app/services.py;allocate_sequence;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF04;Usuários da organização;não;app/services.py;revoke_user_tokens;93;sim;sim;1;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/services.py;unassign_user_in_project;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF19"
+RF04;Usuários da organização;não;app/views_auth.py;LoginView.post;119;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF03"
+RF04;Usuários da organização;não;app/views_auth.py;InvitationView.post;153;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF04;Usuários da organização;não;app/views_auth.py;InvitationCreateSerializer.validate_email;220;sim;sim;1;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/views_auth.py;InvitationCreateSerializer.validate_projects;234;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF02"
+RF04;Usuários da organização;não;app/views_auth.py;ActivationView.post;252;não;sim;1;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF04;Usuários da organização;não;app/views_comments.py;TaskHistoryView.get;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF19"
+RF04;Usuários da organização;não;app/views_goals.py;_serialize_goal;34;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF12"
+RF04;Usuários da organização;não;app/views_goals.py;_serialize_milestone;48;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF11"
+RF04;Usuários da organização;não;app/views_goals.py;_validate_item_dates;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF04;Usuários da organização;não;app/views_goals.py;_owner_is_manager;76;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_goals.py;GoalView.post;105;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_goals.py;GoalView.patch;138;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_goals.py;MilestoneView.post;281;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_goals.py;MilestoneView.patch;322;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_participants.py;_serialize_participant;35;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08"
+RF04;Usuários da organização;não;app/views_participants.py;ProjectParticipantView.get;49;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF04;Usuários da organização;não;app/views_participants.py;ProjectParticipantView.post;64;sim;sim;direto;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/views_participants.py;ProjectParticipantView.patch;99;sim;sim;direto;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/views_participants.py;ProjectParticipantView.delete;140;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF04;Usuários da organização;não;app/views_projects.py;ProjectDetailView.get;81;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07"
+RF04;Usuários da organização;não;app/views_queries.py;_summary_totals;54;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12, RF14"
+RF04;Usuários da organização;não;app/views_queries.py;_milestones_grouped_by_state;69;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF14"
+RF04;Usuários da organização;não;app/views_queries.py;_tasks_needing_attention;79;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF14"
+RF04;Usuários da organização;não;app/views_queries.py;_sprints_summary;97;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF04;Usuários da organização;não;app/views_queries.py;_team_summary;124;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08, RF14"
+RF04;Usuários da organização;não;app/views_queries.py;ProjectSummaryView.get;134;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF04;Usuários da organização;não;app/views_queries.py;GoalsAndMilestonesView.get;158;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF12, RF15"
+RF04;Usuários da organização;não;app/views_sprints.py;_serialize_sprint;40;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/views_sprints.py;_overlaps;51;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/views_sprints.py;SprintViewSet.post;87;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF20"
+RF04;Usuários da organização;não;app/views_sprints.py;SprintCreateSerializer.validate;431;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF04;Usuários da organização;não;app/views_statuses.py;_serialize_status;19;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF04;Usuários da organização;não;app/views_statuses.py;TaskStatusListCreateView.post;56;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF18"
+RF04;Usuários da organização;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF04;Usuários da organização;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF04;Usuários da organização;não;app/views_tasks.py;_resolve_assignee;75;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07, RF09"
+RF04;Usuários da organização;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF04;Usuários da organização;não;app/views_tasks.py;TaskView.post;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF18, RF19, RF20"
+RF04;Usuários da organização;não;app/views_users.py;OrganizationUserView.get;30;sim;sim;direto;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/views_users.py;OrganizationUserView.patch;44;sim;sim;direto;o corpo da função contém código deste RF
+RF04;Usuários da organização;não;app/views_users.py;OrganizationUserView.delete;99;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF05;Projetos;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF05;Projetos;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF05;Projetos;não;app/exceptions.py;_validation_fields;82;sim;não;2;genérica ou regra do preâmbulo
+RF05;Projetos;não;app/exceptions.py;_as_messages;99;sim;não;2;genérica ou regra do preâmbulo
+RF05;Projetos;não;app/models.py;User.is_administrator;95;sim;não;2;genérica ou regra do preâmbulo
+RF05;Projetos;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF05;Projetos;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF05;Projetos;não;app/permissions.py;OrganizationAdminOnlyPermission.has_permission;179;sim;não;3;implementa só RF07
+RF05;Projetos;não;app/services.py;create_initial_statuses;51;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF05;Projetos;não;app/views_projects.py;_items_outside;28;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;_items_outside.<locals>.check;32;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectListCreateView.get;48;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectListCreateView.post;52;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectListCreateView._serialize;67;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectDetailView.get;81;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectDetailView.patch;95;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectDetailView.delete;134;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectCreateSerializer.validate;155;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_projects.py;ProjectUpdateSerializer.validate;168;sim;sim;direto;o corpo da função contém código deste RF
+RF05;Projetos;não;app/views_tasks.py;_resolve_assignee;75;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo default_assignee, removida com este RF; retirar o RF altera esta função"
+RF06;Perfil;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF06;Perfil;não;app/models.py;User.set_password;83;sim;não;2;genérica ou regra do preâmbulo
+RF06;Perfil;não;app/models.py;User.check_password;88;sim;não;2;genérica ou regra do preâmbulo
+RF06;Perfil;não;app/services.py;password_follows_rule;40;sim;não;3;implementa só RF02
+RF06;Perfil;não;app/services.py;issue_token;87;sim;não;3;implementa só RF03
+RF06;Perfil;não;app/services.py;revoke_user_tokens;93;sim;sim;1;o corpo da função contém código deste RF
+RF06;Perfil;não;app/views_auth.py;LoginView.post;119;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF03"
+RF06;Perfil;não;app/views_users.py;ProfileUpdateView.patch;141;sim;sim;direto;o corpo da função contém código deste RF
+RF06;Perfil;não;app/views_users.py;PasswordChangeView.post;162;sim;sim;direto;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF07;Papéis e permissões;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF07;Papéis e permissões;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF07;Papéis e permissões;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF07;Papéis e permissões;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF07;Papéis e permissões;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF07;Papéis e permissões;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF07;Papéis e permissões;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF07;Papéis e permissões;não;app/compute.py;sprint_tasks;200;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF07;Papéis e permissões;não;app/compute.py;sprint_category_counts;204;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF07;Papéis e permissões;não;app/compute.py;sprint_indicators;211;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF20"
+RF07;Papéis e permissões;não;app/compute.py;sprint_status;220;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11, RF20"
+RF07;Papéis e permissões;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF07;Papéis e permissões;não;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF07;Papéis e permissões;não;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF07;Papéis e permissões;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF07;Papéis e permissões;não;app/models.py;User.is_administrator;95;sim;não;2;genérica ou regra do preâmbulo
+RF07;Papéis e permissões;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF07;Papéis e permissões;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF07;Papéis e permissões;não;app/permissions.py;project_role;29;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;is_project_manager;45;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_view_project;49;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_receive_tasks;54;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_edit_task;61;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_change_status;75;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_assign;89;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_create_task;109;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;can_comment;114;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF07;Papéis e permissões;não;app/permissions.py;ProjectRolePermission.has_permission;125;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF07;Papéis e permissões;não;app/permissions.py;ProjectManagerPermission.has_permission;143;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF07;Papéis e permissões;não;app/permissions.py;ProjectManagerOrCollaboratorPermission.has_permission;161;sim;sim;3;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/permissions.py;OrganizationAdminOnlyPermission.has_permission;179;não;sim;3;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF07;Papéis e permissões;não;app/services.py;default_status;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF07;Papéis e permissões;não;app/services.py;allocate_sequence;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF07;Papéis e permissões;não;app/services.py;unassign_user_in_project;98;sim;sim;1;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/views_comments.py;_resolve_item;25;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF07;Papéis e permissões;não;app/views_comments.py;_serialize_comment;38;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF07;Papéis e permissões;não;app/views_comments.py;CommentView.get;52;não;sim;7;"acrescentada pela leitura do código; chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_comments.py;CommentView.post;73;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_comments.py;CommentView.delete;158;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_comments.py;TaskHistoryView.get;192;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;_serialize_goal;34;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF12"
+RF07;Papéis e permissões;não;app/views_goals.py;_serialize_milestone;48;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF11"
+RF07;Papéis e permissões;não;app/views_goals.py;_validate_item_dates;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF07;Papéis e permissões;não;app/views_goals.py;_owner_is_manager;76;sim;sim;7;"chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalView.get;90;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalView.post;105;sim;sim;7;"chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalView.patch;138;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalView.delete;178;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalMarkingView.post;218;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;GoalMarkingView.delete;240;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;MilestoneView.get;266;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;MilestoneView.post;281;sim;sim;7;"chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;MilestoneView.patch;322;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_goals.py;MilestoneView.delete;364;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_participants.py;_serialize_participant;35;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08"
+RF07;Papéis e permissões;não;app/views_participants.py;ProjectParticipantView.get;49;sim;sim;7;"chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_participants.py;ProjectParticipantView.post;64;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF04, RF08"
+RF07;Papéis e permissões;não;app/views_participants.py;ProjectParticipantView.patch;99;sim;sim;7;"chama can_receive_tasks, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_participants.py;ProjectParticipantView.delete;140;sim;sim;1;o corpo da função contém código deste RF
+RF07;Papéis e permissões;não;app/views_projects.py;ProjectDetailView.get;81;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_projects.py;ProjectDetailView.patch;95;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_projects.py;ProjectDetailView.delete;134;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05"
+RF07;Papéis e permissões;não;app/views_queries.py;GoalsAndMilestonesView.get;158;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;_kanban_card;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF16"
+RF07;Papéis e permissões;não;app/views_queries.py;_list_row;204;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF16"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskKanbanView.get;222;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskListView.get;282;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskHierarchyView.get;322;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskHierarchyView.get.<locals>.node;341;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF16"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskScheduleView.get;361;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;TaskScheduleRescheduleView.post;398;não;sim;7;"acrescentada pela leitura do código; chama can_edit_task, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_queries.py;MyWorkView.get;507;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF17"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintViewSet.get;64;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintViewSet.post;87;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintViewSet.patch;121;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintViewSet.delete;173;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintStatusAndIndicatorsView.get;206;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintTaskView.post;245;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintTaskView.delete;294;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintMilestoneView.post;328;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_sprints.py;SprintTransferView.post;369;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_statuses.py;TaskStatusListCreateView.get;41;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_statuses.py;TaskStatusListCreateView.post;56;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_statuses.py;TaskStatusDetailView.get;114;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_statuses.py;TaskStatusDetailView.patch;126;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_statuses.py;TaskStatusDetailView.delete;163;não;sim;7;"acrescentada pela leitura do código; chama project_role, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF07;Papéis e permissões;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF07;Papéis e permissões;não;app/views_tasks.py;_resolve_assignee;75;sim;sim;7;"chama can_receive_tasks, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;TaskView.get;98;sim;sim;7;"chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;TaskView.post;113;sim;sim;7;"chama can_create_task, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;TaskView.patch;189;sim;sim;7;"chama can_assign, can_change_status, can_edit_task, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;TaskDeleteView.delete;349;sim;sim;7;"chama can_edit_task, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;DependencyView.get;391;não;sim;7;"acrescentada pela leitura do código; chama can_view_project, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;DependencyView.post;419;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;DependencyView.delete;491;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_tasks.py;MilestoneMoveView.post;526;não;sim;7;"acrescentada pela leitura do código; chama is_project_manager, removida com este RF; retirar o RF altera esta função"
+RF07;Papéis e permissões;não;app/views_users.py;OrganizationUserView.patch;44;não;sim;7;"acrescentada pela leitura do código; chama can_receive_tasks, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF08;Participantes;sim;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF08;Participantes;sim;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF08;Participantes;sim;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF08;Participantes;sim;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF08;Participantes;sim;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF08;Participantes;sim;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF08;Participantes;sim;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF08;Participantes;sim;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF08;Participantes;sim;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF08;Participantes;sim;app/history.py;record_comment_change;42;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF08;Participantes;sim;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF08;Participantes;sim;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF08;Participantes;sim;app/permissions.py;project_role;29;sim;sim;7;"chama campo/modelo active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF08;Participantes;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF08;Participantes;sim;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF08;Participantes;sim;app/permissions.py;can_create_task;109;sim;não;3;implementa só RF07
+RF08;Participantes;sim;app/services.py;default_status;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF08;Participantes;sim;app/services.py;allocate_sequence;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF08;Participantes;sim;app/services.py;unassign_user_in_project;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF19"
+RF08;Participantes;sim;app/urls.py;_ParticipantLeaveView.delete;43;sim;sim;direto;o corpo da função contém código deste RF
+RF08;Participantes;sim;app/views_auth.py;join_invitation_projects;317;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo str:active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_comments.py;_resolve_item;25;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF08;Participantes;sim;app/views_comments.py;_serialize_comment;38;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF08;Participantes;sim;app/views_comments.py;CommentView.get;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF08;Participantes;sim;app/views_comments.py;CommentView.post;73;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF19"
+RF08;Participantes;sim;app/views_goals.py;_serialize_goal;34;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF12"
+RF08;Participantes;sim;app/views_goals.py;_serialize_milestone;48;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF11"
+RF08;Participantes;sim;app/views_goals.py;_validate_item_dates;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF08;Participantes;sim;app/views_goals.py;_owner_is_manager;76;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF08;Participantes;sim;app/views_goals.py;MilestoneView.get;266;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF08;Participantes;sim;app/views_goals.py;MilestoneView.post;281;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF08;Participantes;sim;app/views_participants.py;_serialize_participant;35;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo active, campo/modelo str:active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_participants.py;ProjectParticipantView.get;49;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_participants.py;ProjectParticipantView.post;64;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo str:active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_participants.py;ProjectParticipantView.patch;99;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_participants.py;ProjectParticipantView.delete;140;sim;sim;1;o corpo da função contém código deste RF
+RF08;Participantes;sim;app/views_participants.py;ProjectParticipantView.leave;165;sim;sim;direto;o corpo da função contém código deste RF
+RF08;Participantes;sim;app/views_projects.py;ProjectDetailView.get;81;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07"
+RF08;Participantes;sim;app/views_queries.py;_team_summary;124;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo active, removida com este RF; retirar o RF altera esta função"
+RF08;Participantes;sim;app/views_queries.py;GoalsAndMilestonesView.get;158;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF12, RF15"
+RF08;Participantes;sim;app/views_queries.py;TaskHierarchyView.get;322;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF16"
+RF08;Participantes;sim;app/views_queries.py;TaskHierarchyView.get.<locals>.node;341;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF16"
+RF08;Participantes;sim;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF08;Participantes;sim;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF08;Participantes;sim;app/views_tasks.py;_resolve_assignee;75;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07, RF09"
+RF08;Participantes;sim;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF08;Participantes;sim;app/views_tasks.py;TaskView.post;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF18, RF19, RF20"
+RF08;Participantes;sim;app/views_tasks.py;TaskView.patch;189;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF13, RF19, RF20"
+RF09;Itens;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF09;Itens;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;project_progress;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;project_completed_tasks;117;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;project_counted_tasks;122;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF09;Itens;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF09;Itens;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF09;Itens;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF09;Itens;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF09;Itens;não;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF09;Itens;não;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF09;Itens;não;app/history.py;record_dependency_change;47;sim;sim;7;"chama campo/modelo sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF09;Itens;não;app/models.py;User.__str__;80;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF09;Itens;não;app/models.py;Comment.item;414;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF09;Itens;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF09;Itens;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;can_receive_tasks;54;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;can_create_task;109;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF09;Itens;não;app/permissions.py;ProjectManagerOrCollaboratorPermission.has_permission;161;sim;não;3;implementa só RF07
+RF09;Itens;não;app/services.py;default_status;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF09;Itens;não;app/services.py;next_sequence;67;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/services.py;allocate_sequence;77;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/services.py;unassign_user_in_project;98;não;sim;1;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/views_comments.py;_resolve_item;25;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;_serialize_comment;38;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;CommentView.get;52;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;CommentView.post;73;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;CommentView.patch;114;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;CommentView.delete;158;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_comments.py;TaskHistoryView.get;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF19"
+RF09;Itens;não;app/views_copy.py;_copy_task_tree;38;não;sim;7;"acrescentada pela leitura do código; chama allocate_sequence, campo/modelo sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_copy.py;_copy_subtask;65;não;sim;7;"acrescentada pela leitura do código; chama allocate_sequence, campo/modelo sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_copy.py;copy_item;88;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo TaskDependency, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_goals.py;_serialize_goal;34;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;_serialize_milestone;48;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;_validate_item_dates;63;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;_owner_is_manager;76;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;GoalView.get;90;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;GoalView.post;105;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;GoalView.patch;138;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;GoalView.delete;178;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/views_goals.py;GoalMarkingView.post;218;não;sim;7;"acrescentada pela leitura do código; chama _serialize_goal, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_goals.py;GoalMarkingView.delete;240;não;sim;7;"acrescentada pela leitura do código; chama _serialize_goal, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_goals.py;MilestoneView.get;266;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;MilestoneView.post;281;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;MilestoneView.patch;322;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_goals.py;MilestoneView.delete;364;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/views_queries.py;_summary_totals;54;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12, RF14"
+RF09;Itens;não;app/views_queries.py;_milestones_grouped_by_state;69;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF14"
+RF09;Itens;não;app/views_queries.py;_tasks_needing_attention;79;sim;sim;7;"chama campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;_sprints_summary;97;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF09;Itens;não;app/views_queries.py;_team_summary;124;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08, RF14"
+RF09;Itens;não;app/views_queries.py;ProjectSummaryView.get;134;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF09;Itens;não;app/views_queries.py;GoalsAndMilestonesView.get;158;sim;sim;7;"chama _serialize_goal, _serialize_milestone, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;_kanban_card;192;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;_list_row;204;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;TaskListView.get;282;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;TaskHierarchyView.get;322;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF16"
+RF09;Itens;não;app/views_queries.py;TaskHierarchyView.get.<locals>.node;341;sim;sim;7;"chama campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;TaskScheduleView.get;361;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo TaskDependency, campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_queries.py;MyWorkView.get;507;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF17"
+RF09;Itens;não;app/views_queries.py;MyWorkView.get.<locals>.entry;517;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sequence_id, campo/modelo str:sequence_id, removida com este RF; retirar o RF altera esta função"
+RF09;Itens;não;app/views_tasks.py;_serialize_task;45;sim;sim;6;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;_validate_task_dates;66;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;_resolve_assignee;75;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;TaskView.get;98;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;TaskView.post;113;sim;sim;6;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;TaskView.patch;189;sim;sim;6;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;TaskDeleteView.delete;349;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;DependencyView.get;391;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/views_tasks.py;DependencyView.post;419;sim;sim;direto;o corpo da função contém código deste RF
+RF09;Itens;não;app/views_tasks.py;DependencyView.delete;491;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF09;Itens;não;app/views_tasks.py;MilestoneMoveView.post;526;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF10;Progresso e conclusão;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF10;Progresso e conclusão;sim;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF10;Progresso e conclusão;sim;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF10;Progresso e conclusão;sim;app/compute.py;counted_tasks;47;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;task_progress;52;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;exact_progress;60;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF10;Progresso e conclusão;sim;app/compute.py;task_progress_of;77;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;milestone_is_completed;91;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;milestone_progress;98;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;goal_progress;102;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;goal_is_achieved;106;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;project_progress;113;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;project_completed_tasks;117;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;project_counted_tasks;122;sim;sim;5;o corpo da função contém código deste RF
+RF10;Progresso e conclusão;sim;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF10;Progresso e conclusão;sim;app/compute.py;compute_milestone_state;149;sim;sim;7;"chama exact_progress, milestone_is_completed, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/compute.py;compute_goal_status;181;sim;sim;7;"chama exact_progress, goal_is_achieved, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/compute.py;sprint_indicators;211;não;sim;7;"acrescentada pela leitura do código; chama task_progress, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF10;Progresso e conclusão;sim;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF10;Progresso e conclusão;sim;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF10;Progresso e conclusão;sim;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF10;Progresso e conclusão;sim;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF10;Progresso e conclusão;sim;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF10;Progresso e conclusão;sim;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF10;Progresso e conclusão;sim;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/permissions.py;can_create_task;109;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF10;Progresso e conclusão;sim;app/services.py;default_status;63;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF10;Progresso e conclusão;sim;app/services.py;allocate_sequence;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF10;Progresso e conclusão;sim;app/views_goals.py;_serialize_goal;34;sim;sim;7;"chama goal_progress, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/views_goals.py;_serialize_milestone;48;sim;sim;7;"chama milestone_progress, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/views_goals.py;GoalView.get;90;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF10;Progresso e conclusão;sim;app/views_goals.py;MilestoneView.get;266;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF10;Progresso e conclusão;sim;app/views_queries.py;_summary_totals;54;sim;sim;7;"chama project_completed_tasks, project_counted_tasks, project_progress, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/views_queries.py;_milestones_grouped_by_state;69;sim;sim;7;"chama milestone_progress, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/views_queries.py;_tasks_needing_attention;79;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF14"
+RF10;Progresso e conclusão;sim;app/views_queries.py;_sprints_summary;97;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF10;Progresso e conclusão;sim;app/views_queries.py;_team_summary;124;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08, RF14"
+RF10;Progresso e conclusão;sim;app/views_queries.py;ProjectSummaryView.get;134;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;_serialize_task;45;sim;sim;7;"chama task_progress_of, removida com este RF; retirar o RF altera esta função"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;_resolve_assignee;75;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07, RF09"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;TaskView.post;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF18, RF19, RF20"
+RF10;Progresso e conclusão;sim;app/views_tasks.py;TaskView.patch;189;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF13, RF19, RF20"
+RF11;Estados do marco;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF11;Estados do marco;sim;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF11;Estados do marco;sim;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF11;Estados do marco;sim;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF11;Estados do marco;sim;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF11;Estados do marco;sim;app/compute.py;elapsed_portion;129;sim;sim;5;o corpo da função contém código deste RF
+RF11;Estados do marco;sim;app/compute.py;compute_milestone_state;149;sim;sim;5;o corpo da função contém código deste RF
+RF11;Estados do marco;sim;app/compute.py;compute_goal_status;181;não;sim;7;"acrescentada pela leitura do código; chama elapsed_portion, removida com este RF; retirar o RF altera esta função"
+RF11;Estados do marco;sim;app/compute.py;sprint_status;220;não;sim;7;"acrescentada pela leitura do código; chama elapsed_portion, removida com este RF; retirar o RF altera esta função"
+RF11;Estados do marco;sim;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF11;Estados do marco;sim;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF11;Estados do marco;sim;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF11;Estados do marco;sim;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF11;Estados do marco;sim;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF11;Estados do marco;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF11;Estados do marco;sim;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF11;Estados do marco;sim;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF11;Estados do marco;sim;app/views_goals.py;_serialize_milestone;48;sim;sim;7;"chama compute_milestone_state, removida com este RF; retirar o RF altera esta função"
+RF11;Estados do marco;sim;app/views_goals.py;MilestoneView.get;266;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF11;Estados do marco;sim;app/views_queries.py;_summary_totals;54;não;sim;7;"acrescentada pela leitura do código; chama compute_milestone_state, removida com este RF; retirar o RF altera esta função"
+RF11;Estados do marco;sim;app/views_queries.py;_milestones_grouped_by_state;69;não;sim;7;"acrescentada pela leitura do código; chama compute_milestone_state, removida com este RF; retirar o RF altera esta função"
+RF11;Estados do marco;sim;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF11;Estados do marco;sim;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF11;Estados do marco;sim;app/views_tasks.py;TaskView.patch;189;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF13, RF19, RF20"
+RF12;Situação da meta;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF12;Situação da meta;sim;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF12;Situação da meta;sim;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF12;Situação da meta;sim;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF12;Situação da meta;sim;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF12;Situação da meta;sim;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF12;Situação da meta;sim;app/compute.py;compute_goal_status;181;sim;sim;5;o corpo da função contém código deste RF
+RF12;Situação da meta;sim;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF12;Situação da meta;sim;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF12;Situação da meta;sim;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF12;Situação da meta;sim;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF12;Situação da meta;sim;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF12;Situação da meta;sim;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF12;Situação da meta;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF12;Situação da meta;sim;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF12;Situação da meta;sim;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF12;Situação da meta;sim;app/views_goals.py;_serialize_goal;34;sim;sim;7;"chama campo/modelo marked_not_achieved, campo/modelo str:marked_not_achieved, compute_goal_status, removida com este RF; retirar o RF altera esta função"
+RF12;Situação da meta;sim;app/views_goals.py;GoalView.get;90;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF12;Situação da meta;sim;app/views_goals.py;GoalMarkingView.post;218;sim;sim;direto;o corpo da função contém código deste RF
+RF12;Situação da meta;sim;app/views_goals.py;GoalMarkingView.delete;240;sim;sim;direto;o corpo da função contém código deste RF
+RF12;Situação da meta;sim;app/views_queries.py;_summary_totals;54;não;sim;7;"acrescentada pela leitura do código; chama compute_goal_status, removida com este RF; retirar o RF altera esta função"
+RF12;Situação da meta;sim;app/views_queries.py;GoalsAndMilestonesView.get;158;não;sim;7;"acrescentada pela leitura do código; chama compute_goal_status, removida com este RF; retirar o RF altera esta função"
+RF12;Situação da meta;sim;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF12;Situação da meta;sim;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF12;Situação da meta;sim;app/views_tasks.py;TaskView.patch;189;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF13, RF19, RF20"
+RF13;Mudança de status;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF13;Mudança de status;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF13;Mudança de status;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF13;Mudança de status;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF13;Mudança de status;não;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF13;Mudança de status;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF13;Mudança de status;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF13;Mudança de status;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF13;Mudança de status;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF13;Mudança de status;não;app/permissions.py;can_receive_tasks;54;sim;não;3;implementa só RF07
+RF13;Mudança de status;não;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF13;Mudança de status;não;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF13;Mudança de status;não;app/permissions.py;can_assign;89;sim;não;3;implementa só RF07
+RF13;Mudança de status;não;app/services.py;unassign_user_in_project;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF19"
+RF13;Mudança de status;não;app/urls.py;_ParticipantLeaveView.delete;43;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08"
+RF13;Mudança de status;não;app/views_participants.py;ProjectParticipantView.leave;165;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08"
+RF13;Mudança de status;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF13;Mudança de status;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF13;Mudança de status;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF13;Mudança de status;não;app/views_tasks.py;TaskView.patch;189;sim;sim;6;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF14;Resumo do projeto;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF14;Resumo do projeto;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF14;Resumo do projeto;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;project_progress;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;project_completed_tasks;117;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;project_counted_tasks;122;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF14;Resumo do projeto;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF14;Resumo do projeto;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF14;Resumo do projeto;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF14;Resumo do projeto;não;app/compute.py;sprint_tasks;200;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF14;Resumo do projeto;não;app/compute.py;sprint_category_counts;204;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF14;Resumo do projeto;não;app/compute.py;sprint_indicators;211;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF20"
+RF14;Resumo do projeto;não;app/compute.py;sprint_status;220;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11, RF20"
+RF14;Resumo do projeto;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF14;Resumo do projeto;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF14;Resumo do projeto;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF14;Resumo do projeto;não;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF14;Resumo do projeto;não;app/views_queries.py;_summary_totals;54;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_queries.py;_milestones_grouped_by_state;69;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_queries.py;_tasks_needing_attention;79;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_queries.py;_sprints_summary;97;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_queries.py;_team_summary;124;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_queries.py;ProjectSummaryView.get;134;sim;sim;direto;o corpo da função contém código deste RF
+RF14;Resumo do projeto;não;app/views_statuses.py;_serialize_status;19;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF18"
+RF14;Resumo do projeto;não;app/views_statuses.py;TaskStatusDetailView._get;99;sim;não;2;genérica ou regra do preâmbulo
+RF14;Resumo do projeto;não;app/views_statuses.py;TaskStatusDetailView.patch;126;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF18"
+RF15;Visão de metas e marcos;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF15;Visão de metas e marcos;sim;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF15;Visão de metas e marcos;sim;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF15;Visão de metas e marcos;sim;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF15;Visão de metas e marcos;sim;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF15;Visão de metas e marcos;sim;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF15;Visão de metas e marcos;sim;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF15;Visão de metas e marcos;sim;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF15;Visão de metas e marcos;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF15;Visão de metas e marcos;sim;app/views_goals.py;_serialize_goal;34;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF12"
+RF15;Visão de metas e marcos;sim;app/views_goals.py;_serialize_milestone;48;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF11"
+RF15;Visão de metas e marcos;sim;app/views_queries.py;GoalsAndMilestonesView.get;158;sim;sim;direto;o corpo da função contém código deste RF
+RF16;Visões de tarefas;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF16;Visões de tarefas;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF16;Visões de tarefas;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF16;Visões de tarefas;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF16;Visões de tarefas;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF16;Visões de tarefas;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF16;Visões de tarefas;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF16;Visões de tarefas;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF16;Visões de tarefas;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF16;Visões de tarefas;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF16;Visões de tarefas;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF16;Visões de tarefas;não;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF16;Visões de tarefas;não;app/services.py;unassign_user_in_project;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09, RF19"
+RF16;Visões de tarefas;não;app/views_comments.py;TaskHistoryView.get;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF19"
+RF16;Visões de tarefas;não;app/views_participants.py;ProjectParticipantView.delete;140;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF16;Visões de tarefas;não;app/views_queries.py;_kanban_card;192;sim;sim;direto;o corpo da função contém código deste RF
+RF16;Visões de tarefas;não;app/views_queries.py;_list_row;204;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF16;Visões de tarefas;não;app/views_queries.py;TaskKanbanView.get;222;sim;sim;6;o corpo da função contém código deste RF
+RF16;Visões de tarefas;não;app/views_queries.py;TaskListView.get;282;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF16;Visões de tarefas;não;app/views_queries.py;TaskHierarchyView.get;322;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF16;Visões de tarefas;não;app/views_queries.py;TaskHierarchyView.get.<locals>.node;341;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF16;Visões de tarefas;não;app/views_queries.py;TaskScheduleView.get;361;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF16;Visões de tarefas;não;app/views_queries.py;TaskScheduleRescheduleView.post;398;sim;sim;direto;o corpo da função contém código deste RF
+RF16;Visões de tarefas;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF16;Visões de tarefas;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF17;Minhas demandas;sim;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF17;Minhas demandas;sim;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF17;Minhas demandas;sim;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF17;Minhas demandas;sim;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF17;Minhas demandas;sim;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF17;Minhas demandas;sim;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF17;Minhas demandas;sim;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF17;Minhas demandas;sim;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF17;Minhas demandas;sim;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF17;Minhas demandas;sim;app/permissions.py;ProjectManagerOrCollaboratorPermission.has_permission;161;sim;não;3;implementa só RF07
+RF17;Minhas demandas;sim;app/views_queries.py;MyWorkView.get;507;sim;sim;direto;o corpo da função contém código deste RF
+RF17;Minhas demandas;sim;app/views_queries.py;MyWorkView.get.<locals>.entry;517;sim;sim;direto;o corpo da função contém código deste RF
+RF17;Minhas demandas;sim;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF17;Minhas demandas;sim;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF18;Status das tarefas;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF18;Status das tarefas;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF18;Status das tarefas;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF18;Status das tarefas;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF18;Status das tarefas;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;goal_progress;102;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;project_progress;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;project_completed_tasks;117;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;project_counted_tasks;122;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF18;Status das tarefas;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF18;Status das tarefas;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF18;Status das tarefas;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF18;Status das tarefas;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF18;Status das tarefas;não;app/history.py;record_task_creation;26;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF18;Status das tarefas;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF18;Status das tarefas;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF18;Status das tarefas;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF18;Status das tarefas;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF18;Status das tarefas;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF18;Status das tarefas;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF18;Status das tarefas;não;app/permissions.py;can_create_task;109;sim;não;3;implementa só RF07
+RF18;Status das tarefas;não;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF18;Status das tarefas;não;app/services.py;create_initial_statuses;51;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF18;Status das tarefas;não;app/services.py;default_status;63;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/services.py;allocate_sequence;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF18;Status das tarefas;não;app/views_comments.py;TaskHistoryView.get;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF19"
+RF18;Status das tarefas;não;app/views_copy.py;copy_item;88;não;sim;7;"acrescentada pela leitura do código; chama default_status, removida com este RF; retirar o RF altera esta função"
+RF18;Status das tarefas;não;app/views_goals.py;_serialize_goal;34;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF12"
+RF18;Status das tarefas;não;app/views_goals.py;_serialize_milestone;48;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF11"
+RF18;Status das tarefas;não;app/views_goals.py;GoalView.get;90;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF18;Status das tarefas;não;app/views_goals.py;MilestoneView.get;266;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF18;Status das tarefas;não;app/views_projects.py;ProjectListCreateView.post;52;não;sim;7;"acrescentada pela leitura do código; chama create_initial_statuses, removida com este RF; retirar o RF altera esta função"
+RF18;Status das tarefas;não;app/views_queries.py;_summary_totals;54;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12, RF14"
+RF18;Status das tarefas;não;app/views_queries.py;_milestones_grouped_by_state;69;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF14"
+RF18;Status das tarefas;não;app/views_queries.py;_tasks_needing_attention;79;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF14"
+RF18;Status das tarefas;não;app/views_queries.py;_sprints_summary;97;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF18;Status das tarefas;não;app/views_queries.py;_team_summary;124;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08, RF14"
+RF18;Status das tarefas;não;app/views_queries.py;ProjectSummaryView.get;134;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF14, RF20"
+RF18;Status das tarefas;não;app/views_statuses.py;_serialize_status;19;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_statuses.py;_set_default;29;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusListCreateView.get;41;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusListCreateView.post;56;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusDetailView._get;99;sim;não;2;genérica ou regra do preâmbulo
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusDetailView.get;114;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusDetailView.patch;126;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_statuses.py;TaskStatusDetailView.delete;163;sim;sim;direto;o corpo da função contém código deste RF
+RF18;Status das tarefas;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF18;Status das tarefas;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF18;Status das tarefas;não;app/views_tasks.py;_resolve_assignee;75;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF05, RF07, RF09"
+RF18;Status das tarefas;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF18;Status das tarefas;não;app/views_tasks.py;TaskView.post;113;sim;sim;7;"chama default_status, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF19;Histórico;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF19;Histórico;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF19;Histórico;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF19;Histórico;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF19;Histórico;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF19;Histórico;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF19;Histórico;não;app/compute.py;sprint_tasks;200;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF19;Histórico;não;app/compute.py;sprint_category_counts;204;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF19;Histórico;não;app/compute.py;sprint_indicators;211;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF20"
+RF19;Histórico;não;app/compute.py;sprint_status;220;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11, RF20"
+RF19;Histórico;não;app/exceptions.py;error_response;18;sim;não;2;genérica ou regra do preâmbulo
+RF19;Histórico;não;app/exceptions.py;api_exception_handler;28;sim;não;2;genérica ou regra do preâmbulo
+RF19;Histórico;não;app/history.py;record_task_history;15;sim;sim;direto;o corpo da função contém código deste RF
+RF19;Histórico;não;app/history.py;record_task_creation;26;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF19;Histórico;não;app/history.py;record_task_update;31;sim;sim;direto;o corpo da função contém código deste RF
+RF19;Histórico;não;app/history.py;record_comment_change;42;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF19;Histórico;não;app/history.py;record_dependency_change;47;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF19;Histórico;não;app/history.py;record_sprint_transfer;58;sim;sim;direto;o corpo da função contém código deste RF
+RF19;Histórico;não;app/history.py;_value;65;sim;sim;direto;o corpo da função contém código deste RF
+RF19;Histórico;não;app/models.py;Task.save;343;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF20"
+RF19;Histórico;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF19;Histórico;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF19;Histórico;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF19;Histórico;não;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF19;Histórico;não;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF19;Histórico;não;app/services.py;unassign_user_in_project;98;não;sim;7;"acrescentada pela leitura do código; chama record_task_history, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_comments.py;CommentView.post;73;não;sim;7;"acrescentada pela leitura do código; chama record_comment_change, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_comments.py;CommentView.patch;114;não;sim;7;"acrescentada pela leitura do código; chama record_comment_change, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_comments.py;CommentView.delete;158;não;sim;7;"acrescentada pela leitura do código; chama record_comment_change, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_comments.py;TaskHistoryView.get;192;sim;sim;direto;o corpo da função contém código deste RF
+RF19;Histórico;não;app/views_copy.py;_copy_task_tree;38;não;sim;7;"acrescentada pela leitura do código; chama record_task_creation, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_copy.py;_copy_subtask;65;não;sim;7;"acrescentada pela leitura do código; chama record_task_creation, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_queries.py;TaskScheduleRescheduleView.post;398;não;sim;7;"acrescentada pela leitura do código; chama record_task_update, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_sprints.py;SprintViewSet.delete;173;não;sim;7;"acrescentada pela leitura do código; chama record_sprint_transfer, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_sprints.py;SprintTaskView.post;245;não;sim;7;"acrescentada pela leitura do código; chama record_sprint_transfer, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_sprints.py;SprintTaskView.delete;294;não;sim;7;"acrescentada pela leitura do código; chama record_sprint_transfer, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_sprints.py;SprintMilestoneView.post;328;não;sim;7;"acrescentada pela leitura do código; chama record_sprint_transfer, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_sprints.py;SprintTransferView.post;369;sim;sim;7;"chama record_sprint_transfer, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF19;Histórico;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF19;Histórico;não;app/views_tasks.py;TaskView.post;113;não;sim;7;"acrescentada pela leitura do código; chama record_task_creation, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_tasks.py;TaskView.patch;189;sim;sim;7;"chama record_task_update, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_tasks.py;DependencyView.post;419;não;sim;7;"acrescentada pela leitura do código; chama record_dependency_change, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_tasks.py;DependencyView.delete;491;não;sim;7;"acrescentada pela leitura do código; chama record_dependency_change, removida com este RF; retirar o RF altera esta função"
+RF19;Histórico;não;app/views_tasks.py;MilestoneMoveView.post;526;não;sim;7;"acrescentada pela leitura do código; chama record_task_update, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF20;Sprints;não;app/compute.py;_today;32;sim;não;2;genérica ou regra do preâmbulo
+RF20;Sprints;não;app/compute.py;_task_qs;36;sim;não;2;genérica ou regra do preâmbulo
+RF20;Sprints;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF20;Sprints;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;milestone_is_completed;91;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;milestone_progress;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;goal_is_achieved;106;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;project_progress;113;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;project_completed_tasks;117;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;project_counted_tasks;122;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF20;Sprints;não;app/compute.py;elapsed_portion;129;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF11"
+RF20;Sprints;não;app/compute.py;compute_milestone_state;149;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11"
+RF20;Sprints;não;app/compute.py;compute_goal_status;181;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12"
+RF20;Sprints;não;app/compute.py;sprint_tasks;200;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/compute.py;sprint_category_counts;204;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/compute.py;sprint_indicators;211;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/compute.py;sprint_status;220;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/compute.py;sprint_burndown;242;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/history.py;record_task_history;15;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF20;Sprints;não;app/history.py;record_task_update;31;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF20;Sprints;não;app/history.py;record_sprint_transfer;58;sim;sim;7;"chama campo/modelo str:sprint, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/history.py;_value;65;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF19"
+RF20;Sprints;não;app/models.py;Task.save;343;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/permissions.py;get_project_or_none;25;sim;não;2;genérica ou regra do preâmbulo
+RF20;Sprints;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF20;Sprints;não;app/permissions.py;is_project_manager;45;sim;não;3;implementa só RF07
+RF20;Sprints;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF20;Sprints;não;app/permissions.py;can_edit_task;61;sim;não;3;implementa só RF07
+RF20;Sprints;não;app/permissions.py;can_change_status;75;sim;não;3;implementa só RF07
+RF20;Sprints;não;app/permissions.py;ProjectManagerPermission.has_permission;143;sim;não;3;implementa só RF07
+RF20;Sprints;não;app/views_comments.py;TaskHistoryView.get;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF19"
+RF20;Sprints;não;app/views_copy.py;_copy_task_tree;38;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sprint, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/views_copy.py;_copy_subtask;65;não;sim;7;"acrescentada pela leitura do código; chama campo/modelo sprint, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/views_queries.py;_summary_totals;54;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF12, RF14"
+RF20;Sprints;não;app/views_queries.py;_milestones_grouped_by_state;69;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10, RF11, RF14"
+RF20;Sprints;não;app/views_queries.py;_tasks_needing_attention;79;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF14"
+RF20;Sprints;não;app/views_queries.py;_sprints_summary;97;sim;sim;7;"chama campo/modelo Sprint, campo/modelo progress_snapshot, campo/modelo sprint, campo/modelo sprints, sprint_indicators, sprint_status, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/views_queries.py;_team_summary;124;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF08, RF14"
+RF20;Sprints;não;app/views_queries.py;ProjectSummaryView.get;134;sim;sim;7;"chama campo/modelo str:sprints, removida com este RF; retirar o RF altera esta função"
+RF20;Sprints;não;app/views_queries.py;_kanban_card;192;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF16"
+RF20;Sprints;não;app/views_queries.py;TaskKanbanView.get;222;sim;sim;6;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;_serialize_sprint;40;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;_overlaps;51;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintViewSet.get;64;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF20;Sprints;não;app/views_sprints.py;SprintViewSet.post;87;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintViewSet.patch;121;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintViewSet.delete;173;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintStatusAndIndicatorsView.get;206;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintTaskView.post;245;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF20;Sprints;não;app/views_sprints.py;SprintTaskView.delete;294;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF20;Sprints;não;app/views_sprints.py;SprintMilestoneView.post;328;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintTransferView.post;369;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintCreateSerializer.validate;431;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_sprints.py;SprintUpdateSerializer.validate;444;sim;sim;direto;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_tasks.py;_serialize_task;45;sim;sim;6;o corpo da função contém código deste RF
+RF20;Sprints;não;app/views_tasks.py;_validate_task_dates;66;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09"
+RF20;Sprints;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"
+RF20;Sprints;não;app/views_tasks.py;TaskView.post;113;não;sim;6;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF20;Sprints;não;app/views_tasks.py;TaskView.patch;189;sim;sim;6;o corpo da função contém código deste RF
+RF21;Cópia entre projetos;não;app/authentication.py;PlannerTokenAuthentication.authenticate;19;sim;não;3;implementa só RF03
+RF21;Cópia entre projetos;não;app/compute.py;counted_tasks;47;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF21;Cópia entre projetos;não;app/compute.py;task_progress;52;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF21;Cópia entre projetos;não;app/compute.py;exact_progress;60;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF21;Cópia entre projetos;não;app/compute.py;task_is_completed;73;sim;não;2;genérica ou regra do preâmbulo
+RF21;Cópia entre projetos;não;app/compute.py;task_progress_of;77;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF10"
+RF21;Cópia entre projetos;não;app/permissions.py;project_role;29;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF08"
+RF21;Cópia entre projetos;não;app/permissions.py;can_view_project;49;sim;não;3;implementa só RF07
+RF21;Cópia entre projetos;não;app/views_copy.py;_dates_outside;30;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_copy.py;_copy_task_tree;38;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_copy.py;_copy_subtask;65;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_copy.py;copy_item;88;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_copy.py;CopyView.post;162;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_copy.py;CopyRequestSerializer.validate;241;não;sim;direto;"acrescentada pela leitura do código; o corpo da função contém código deste RF"
+RF21;Cópia entre projetos;não;app/views_tasks.py;_serialize_task;45;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF09, RF10, RF20"
+RF21;Cópia entre projetos;não;app/views_tasks.py;TaskView.get;98;sim;não;poda;"retirar este RF não a remove nem a altera; implementa RF07, RF09"

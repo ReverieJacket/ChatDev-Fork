@@ -1,0 +1,81 @@
+﻿criterio;rf;sem agente;com agente;sem agente (detalhado);com agente (detalhado);titulo
+01.1;RF01;aprovado;aprovado;aprovado;aprovado;Configuração válida é aceita, autentica o primeiro Administrador (ativo), e uma segunda configuração é recusada sem alterar nada
+01.2;RF01;aprovado;aprovado;aprovado;aprovado;Configuração com senha fraca ou sem organização é recusada e nada é criado
+02.1;RF02;aprovado;aprovado;aprovado;aprovado;"O convite cria conta pendente e envia e-mail com quem convidou, a organização e o link na URL pública; o Administrador obtém o mesmo link"
+02.2;RF02;aprovado;aprovado;aprovado;aprovado;São recusados: convite para e-mail já ativo ou pendente, e ativação com senha que viola cada regra
+02.3;RF02;aprovado;reprovado;aprovado;reprovado;A ativação autentica, coloca a pessoa nos dois projetos com o papel de cada um, e o link não funciona de novo
+02.4;RF02;aprovado;aprovado;aprovado;aprovado;Convite cancelado: o link deixa de funcionar, a conta some da lista, e o e-mail pode ser convidado de novo com link novo
+03.1;RF03;aprovado;não avaliado;aprovado;não implementado;"Login de usuário ativo devolve token que funciona; senha errada, conta pendente e conta excluída não fazem login"
+04.1;RF04;aprovado;aprovado;aprovado;aprovado;"O Administrador lista usuários com papel e situação, adiciona Membro a projeto e muda seu papel; o único Administrador não se rebaixa nem se exclui"
+04.2;RF04;aprovado;aprovado;aprovado;aprovado;O promovido a Administrador age como gerente nos projetos A e B
+04.3;RF04;reprovado;aprovado;reprovado;aprovado;O rebaixado perde B, suas tarefas lá ficam sem responsável, e em A volta a ser colaborador
+04.4;RF04;reprovado;não avaliado;reprovado;não implementado;O excluído não faz login, seu token é recusado, e suas tarefas ficam sem responsável com histórico de autoria do Administrador
+04.5;RF04;aprovado;reprovado;aprovado;reprovado;"O reconvidado participa só de B como convidado; as tarefas seguem sem responsável e o histórico antigo ainda o mostra como autor"
+05.1;RF05;reprovado;reprovado;reprovado;reprovado;O Administrador cria, o Administrador e o gerente editam, início depois do fim é recusado, e a exclusão esconde o projeto e seus itens
+05.2;RF05;reprovado;reprovado;reprovado;reprovado;O responsável padrão aceita quem pode receber tarefas e recusa convidado e não participante
+05.3;RF05;aprovado;aprovado;aprovado;aprovado;A mudança de datas que deixa itens de fora é recusada, e a resposta lista só esses itens
+06.1;RF06;aprovado;não avaliado;aprovado;não implementado;"O usuário altera o nome; senha atual errada ou senha nova fraca é recusada; o e-mail não muda"
+06.2;RF06;aprovado;não avaliado;aprovado;não implementado;Trocada a senha, a nova funciona, a antiga não, e o token anterior é recusado
+07.1;RF07;aprovado;reprovado;aprovado;reprovado;"O gerente cria, edita e exclui itens, muda o status de tarefa alheia e atribui a Administrador, gerente e colaborador; convidado e não participante são recusados"
+07.2;RF07;aprovado;aprovado;aprovado;aprovado;O gerente (Membro) remove participante, mas não adiciona, não muda papel e não exclui o projeto
+07.3;RF07;aprovado;reprovado;aprovado;reprovado;"O colaborador cria tarefa e subtarefa sob qualquer tarefa; edita, exclui e move entre sprints as suas e as sem responsável; muda o status das suas; atribui-se e remove-se"
+07.4;RF07;aprovado;aprovado;aprovado;aprovado;Reatribuída a tarefa, o colaborador perde o controle sobre ela, não a retoma, e ela sai das suas demandas
+07.5;RF07;não avaliado;aprovado;não implementado;aprovado;"O convidado vê itens e histórico e comenta; quem vira convidado tem suas tarefas desatribuídas"
+08.1;RF08;aprovado;aprovado;aprovado;aprovado;Com papéis diferentes em A, B e C, cada projeto respeita o papel que a pessoa tem nele
+08.2;RF08;aprovado;aprovado;aprovado;aprovado;Removido de A: tarefas sem responsável, marco sem dono, tarefas de B intactas. Sair do projeto tem o mesmo efeito, e os comentários permanecem
+09.1;RF09;reprovado;reprovado;reprovado;reprovado;"Os quatro tipos de item são criados e aceitam comentário (o contador sobe); início depois do fim e datas fora do projeto são recusados, e datas iguais aos limites são aceitas"
+09.2;RF09;reprovado;não avaliado;reprovado;erro de preparação;Dono de meta e de marco: gerente ou vazio, e esvazia quando a pessoa deixa de ser gerente. Marco depende de outro, nunca de si, e perde a dependência quando o outro é excluído
+09.3;RF09;reprovado;reprovado;reprovado;reprovado;Tarefa: nasce no status padrão, mostra dependências dos dois lados e não depende de si. Subtarefa: fica no marco do pai, inclusive quando uma tarefa vira subtarefa
+09.4;RF09;aprovado;não avaliado;aprovado;erro de preparação;"Item com filhos: sem confirmação, a exclusão é recusada e lista os filhos; com confirmação, exclui os descendentes"
+09.5;RF09;reprovado;aprovado;reprovado;aprovado;O ID de uma tarefa excluída não é reutilizado
+09.6;RF09;reprovado;reprovado;reprovado;reprovado;Excluído um pré-requisito, as outras dependências permanecem
+09.7;RF09;aprovado;não avaliado;aprovado;erro de preparação;As seis hierarquias inválidas são recusadas, cada uma informando o motivo
+09.8;RF09;aprovado;aprovado;aprovado;aprovado;A tarefa movida leva as subtarefas, e as contagens de M1, G1, M2 e G2 se ajustam
+09.9;RF09;aprovado;aprovado;aprovado;aprovado;Excluída a última tarefa não finalizada, o marco fica concluído e os progressos são recalculados
+09.10;RF09;reprovado;reprovado;reprovado;reprovado;"Só o autor edita o comentário; o autor ou o gerente o exclui; o contador desce"
+09.11;RF09;reprovado;reprovado;reprovado;reprovado;A dependência registrada dos dois lados continua única, com uma entrada de histórico em cada tarefa
+09.12;RF09;aprovado;aprovado;aprovado;aprovado;Responsável padrão nas três situações
+10.1;RF10;aprovado;aprovado;aprovado;aprovado;"O progresso é concluídas sobre contadas, com subtarefas e sem canceladas, e 0% sem contadas; a tarefa com subtarefas calcula sobre elas, e sem subtarefas mostra 100% ou 0%"
+10.2;RF10;aprovado;aprovado;aprovado;aprovado;Cancelar a última tarefa não finalizada conclui o marco
+10.3;RF10;aprovado;aprovado;aprovado;aprovado;Um marco só com canceladas deixa de ser concluído e volta a 0%
+10.4;RF10;aprovado;aprovado;aprovado;aprovado;A tarefa concluída com subtarefa pendente mostra 50%, e o marco não conclui
+10.5;RF10;aprovado;aprovado;aprovado;aprovado;Reabertura automática nos três casos
+11.1;RF11;aprovado;aprovado;aprovado;aprovado;"""Próximo"" e ""em andamento"", por data e por tarefa iniciada"
+11.2;RF11;aprovado;aprovado;aprovado;aprovado;"""Atrasado"" (fim ontem sim, fim hoje não) e a prioridade concluído > atrasado > em risco"
+11.3;RF11;aprovado;aprovado;aprovado;aprovado;"""Em risco"" nos limites de 74% e 75%"
+11.4;RF11;aprovado;aprovado;aprovado;aprovado;"""Em risco"" por dependência, até o marco de que depende ser concluído"
+12.1;RF12;aprovado;aprovado;aprovado;aprovado;"""No rumo"" por padrão; ""em risco"" nos limites de 74% e 75%; ""não alcançada"" com o fim passado"
+12.2;RF12;aprovado;aprovado;aprovado;aprovado;"Uma meta ""não alcançada"" por data fica ""alcançada"" ao concluir as tarefas"
+12.3;RF12;aprovado;aprovado;aprovado;aprovado;A marcação manual prevalece, e desfazê-la devolve a situação calculada
+13.1;RF13;aprovado;reprovado;aprovado;reprovado;"Tarefa sem responsável: ninguém muda o status; atribuir e mudar o status juntos é aceito"
+13.2;RF13;aprovado;aprovado;aprovado;aprovado;A tarefa de quem saiu mantém o status e fica travada até ser reatribuída
+14.1;RF14;reprovado;reprovado;reprovado;reprovado;O resumo traz as três razões, o progresso geral, os marcos por estado em grupo único, as sprints com indicadores e a equipe com papéis
+14.2;RF14;aprovado;reprovado;aprovado;reprovado;Os números do resumo batem com a visão de metas e marcos e com a hierarquia
+14.3;RF14;reprovado;aprovado;reprovado;aprovado;"As tarefas em ""Blocked"" e ""Awaiting review"" seguem em atenção depois de renomear o status"
+15.1;RF15;aprovado;aprovado;aprovado;aprovado;A visão traz a contagem de metas por situação, cada meta com situação, progresso e marcos, e cada marco com progresso, estado, dependência, datas e dono
+16.1;RF16;não avaliado;não avaliado;erro de preparação;erro de preparação;O kanban segue os status do projeto, com a coluna nova e a vazia, e o cartão tem os 6 campos
+16.2;RF16;aprovado;aprovado;aprovado;aprovado;"Kanban por responsável depois de uma remoção, e por sprint, com a coluna ""nenhum"""
+16.3;RF16;não avaliado;não avaliado;erro de preparação;erro de preparação;A lista tem as 9 colunas e ordena por ID, data de fim, prioridade e status
+16.4;RF16;reprovado;reprovado;reprovado;reprovado;"O reagendamento em lote é tudo ou nada: o lote válido é aplicado com uma entrada de histórico por tarefa; o inválido (datas, limites do projeto ou permissão) não muda nada"
+16.5;RF16;não avaliado;não avaliado;não implementado;erro de preparação;A hierarquia aninha as subtarefas, o cronograma mostra datas e dependências, e só a hierarquia inclui subtarefas
+17.1;RF17;aprovado;aprovado;aprovado;aprovado;"As seções seguem as datas e as categorias, inclusive nos limites de ""hoje"""
+17.2;RF17;reprovado;aprovado;reprovado;aprovado;"Os três contadores; a subtarefa mostra o pai; só aparecem as tarefas do usuário no projeto"
+18.1;RF18;não avaliado;não avaliado;não implementado;não implementado;"Os seis status iniciais; o gerente cria, renomeia e reordena; o nome é único no projeto"
+18.2;RF18;aprovado;aprovado;aprovado;aprovado;Mudança do status padrão
+18.3;RF18;aprovado;aprovado;aprovado;aprovado;Só o status sem uso é excluído, e as recusas informam o motivo
+18.4;RF18;aprovado;aprovado;aprovado;aprovado;A mudança de categoria recalcula tudo sem mexer nas tarefas nem nos históricos
+19.1;RF19;aprovado;não avaliado;aprovado;erro de preparação;Há entrada para a criação, para cada campo alterado, para comentários e para dependências (nas duas tarefas), em ordem cronológica
+19.2;RF19;aprovado;aprovado;aprovado;aprovado;O histórico não pode ser editado nem excluído, e é visível a quem vê a tarefa
+19.3;RF19;aprovado;aprovado;aprovado;aprovado;Uma entrada por campo alterado, e nenhuma quando nada muda
+19.4;RF19;aprovado;aprovado;aprovado;aprovado;A transferência de sprint registra a mudança só nas tarefas movidas
+20.1;RF20;aprovado;reprovado;aprovado;reprovado;"O gerente cria, edita e exclui sprint, inclusive fora das datas do projeto; situações planejada, atual, concluída e em risco no limite"
+20.2;RF20;reprovado;reprovado;reprovado;reprovado;"A sprint concluída não é editada nem recebe tarefas (nem por transferência), mas tarefas saem dela; uma tarefa fica em só uma sprint"
+20.3;RF20;reprovado;aprovado;reprovado;aprovado;"A sprint mostra total, números por categoria e progresso; uma nova transferência substitui o instantâneo"
+20.4;RF20;aprovado;aprovado;aprovado;aprovado;O burndown em dias passados conta a tarefa como concluída a partir do dia em que foi concluída, e ignora as canceladas (com simulação de tempo)
+20.5;RF20;aprovado;aprovado;aprovado;aprovado;Sobreposição de datas nos limites
+20.6;RF20;reprovado;reprovado;reprovado;reprovado;A transferência move só as não finalizadas e congela os indicadores da origem
+20.7;RF20;aprovado;aprovado;aprovado;aprovado;Adicionar um marco a uma sprint
+20.8;RF20;aprovado;aprovado;aprovado;aprovado;Burndown depois de uma tarefa reaberta
+20.9;RF20;aprovado;aprovado;aprovado;aprovado;Excluir uma sprint
+21.1;RF21;reprovado;reprovado;reprovado;reprovado;"A cópia de tarefa com subtarefas mantém os campos e deixa o original intacto; não leva dependências externas nem dono; subtarefa sozinha ou datas fora do destino são recusadas"
+21.2;RF21;reprovado;não avaliado;reprovado;erro de preparação;Cópia de um marco para outro projeto

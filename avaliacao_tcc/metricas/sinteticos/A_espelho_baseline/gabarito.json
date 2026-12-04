@@ -1,0 +1,162 @@
+{
+ "arquivos": 24,
+ "arestas": [
+  [
+   "accounts.admin",
+   "accounts.models"
+  ],
+  [
+   "accounts.serializers",
+   "accounts.models"
+  ],
+  [
+   "accounts.serializers",
+   "core.utils"
+  ],
+  [
+   "accounts.services",
+   "accounts.models"
+  ],
+  [
+   "accounts.services",
+   "core.exceptions"
+  ],
+  [
+   "accounts.services",
+   "core.utils"
+  ],
+  [
+   "accounts.services",
+   "projects.models"
+  ],
+  [
+   "accounts.urls",
+   "accounts.views"
+  ],
+  [
+   "accounts.validators",
+   "core.utils"
+  ],
+  [
+   "accounts.views",
+   "accounts.models"
+  ],
+  [
+   "accounts.views",
+   "accounts.serializers"
+  ],
+  [
+   "accounts.views",
+   "accounts.services"
+  ],
+  [
+   "accounts.views",
+   "core.exceptions"
+  ],
+  [
+   "core.urls",
+   "core.views"
+  ],
+  [
+   "projects.admin",
+   "projects.models"
+  ],
+  [
+   "projects.models",
+   "accounts.models"
+  ],
+  [
+   "projects.models",
+   "projects.services"
+  ],
+  [
+   "projects.permissions",
+   "core.exceptions"
+  ],
+  [
+   "projects.permissions",
+   "projects.models"
+  ],
+  [
+   "projects.serializers",
+   "accounts.models"
+  ],
+  [
+   "projects.serializers",
+   "projects.models"
+  ],
+  [
+   "projects.services",
+   "accounts.models"
+  ],
+  [
+   "projects.services",
+   "core.exceptions"
+  ],
+  [
+   "projects.services",
+   "projects.models"
+  ],
+  [
+   "projects.urls",
+   "projects.views"
+  ],
+  [
+   "projects.views",
+   "accounts.models"
+  ],
+  [
+   "projects.views",
+   "core.exceptions"
+  ],
+  [
+   "projects.views",
+   "projects.models"
+  ],
+  [
+   "projects.views",
+   "projects.permissions"
+  ],
+  [
+   "projects.views",
+   "projects.serializers"
+  ],
+  [
+   "projects.views",
+   "projects.services"
+  ]
+ ],
+ "I": {
+  "accounts.models": 0,
+  "accounts.serializers": 0.6667,
+  "accounts.services": 0.8,
+  "accounts.views": 0.8,
+  "accounts.urls": 1,
+  "accounts.admin": 1,
+  "accounts.validators": 1,
+  "core.utils": 0,
+  "core.exceptions": 0,
+  "core.views": 0,
+  "core.urls": 1,
+  "projects.models": 0.25,
+  "projects.services": 0.6,
+  "projects.permissions": 0.6667,
+  "projects.serializers": 0.6667,
+  "projects.views": 0.8571,
+  "projects.urls": 1,
+  "projects.admin": 1,
+  "accounts": null,
+  "config": null,
+  "config.urls": null,
+  "config.wsgi": null,
+  "core": null,
+  "projects": null
+ },
+ "instaveis": [
+  [
+   "projects.models",
+   "projects.services"
+  ]
+ ],
+ "proporcao": 0.0323
+}

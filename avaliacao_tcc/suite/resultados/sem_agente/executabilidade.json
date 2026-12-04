@@ -1,0 +1,8 @@
+{
+ "executavel": true,
+ "migrate": "ok",
+ "runserver": "ok",
+ "resposta": 404,
+ "migrate_saida": "Operations to perform:\n  Apply all migrations: auth, contenttypes, main, sessions\nRunning migrations:\n  Applying main.0002_user_token_version... OK\n",
+ "runserver_saida": "Not Found: /\n[28/Nov/2026 16:02:48] \"GET / HTTP/1.1\" 404 2155\n"
+}
